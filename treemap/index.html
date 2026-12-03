@@ -96,7 +96,8 @@
   };
   var f0 = function (v) { return fmt(v / 1000, 2); }; // valori del CSV in milioni, mostrati in miliardi
   var mld = f0;
-  var year = "2027", dest = "tutte";
+  var STATIC = /[?&]static/.test(location.search) || /export-svg/.test(document.referrer); // versione per l'export SVG: niente filtri né animazioni
+  var year = (location.search.match(/[?&]anno=(\d{4})/) || [])[1] || "2027", dest = "tutte";
   var LAB = {
     tutte: "Tutte", pubblica: "Stato e servizi pubblici", imprese: "Imprese", dipendenti: "Lavoratori dipendenti",
     anziani: "Anziani", auto: "Proprietari di auto", pensione: "Chi va in pensione", genitori: "Genitori",
@@ -174,7 +175,7 @@
       d3.select("#big-label").text("delle misure espansive del " + year + " è finanziato in deficit: " + mld(D.def) + " miliardi su " + mld(D.tM));
       R.countUp(bigNum, D.share * 100, function (v) { return fmt(v, 0) + "%"; }, phase);
     }
-    if (R.reduced) setBig("static");
+    if (R.reduced || STATIC) setBig("static");
     else { setBig("pre"); R.onFirstView(document.getElementById("big"), function () { setBig("play"); }); }
 
     var host = document.getElementById("tm");
@@ -274,6 +275,7 @@
         d3.treemap().size([c.w, c.h]).paddingInner(1).tile(d3.treemapSquarify)(r2);
         r2.leaves().forEach(function (l) { subs.push({ c: c, n: l.data.n, v: l.data.v, dest: l.data.dest, x: c.x + l.x0, y: c.y + l.y0, w: l.x1 - l.x0, h: l.y1 - l.y0 }); });
       });
+      if (STATIC) subs = [];
       hl = svg.append("g").selectAll("g").data(subs).join("g").attr("transform", function (s) { return "translate(" + s.x + "," + s.y + ")"; });
       hl.append("rect").attr("width", function (s) { return Math.max(0, s.w); }).attr("height", function (s) { return Math.max(0, s.h); })
         .attr("rx", 2).style("fill", "var(--red)");
@@ -314,7 +316,10 @@
       R.scheduleHeight();
     }
     setChips();
-    R.responsive(host, draw);
+    if (STATIC) {
+      d3.selectAll("#years, #chips, #sum, .r-lab").remove();
+      draw(Math.floor(host.getBoundingClientRect().width), "static");
+    } else R.responsive(host, draw);
   }).catch(function (e) { R.fail("#tm", e); });
 })();
 </script>
