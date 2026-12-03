@@ -25,6 +25,18 @@
   .grp-l { font-size: 11px; font-weight: 600; fill: var(--ink-2); text-transform: uppercase; letter-spacing: .04em; }
   .def-l { font-weight: 700; fill: var(--red); paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round; }
   .cell { transition: opacity .2s; }
+  .r-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
+  .r-chips button {
+    font: 500 12px/1 var(--sans); padding: 6px 10px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--rule); background: transparent; color: var(--ink-2);
+  }
+  .r-chips button[aria-pressed="true"] { background: var(--red); border-color: var(--red); color: #fff; }
+  .r-chips button[data-k="tutte"][aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+  .r-chips button:disabled { opacity: .4; cursor: default; }
+  .r-sum { font-size: 14px; color: var(--ink-2); margin: 0 0 18px; min-height: 1.5em; }
+  .r-sum b { color: var(--red); font-variant-numeric: tabular-nums; }
+  .r-lab { font-size: 12px; font-weight: 600; color: var(--ink-2); margin: 0 0 6px; }
+  .is-off > * { opacity: .22; }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
 <script src="../assets/radar.js"></script>
@@ -38,6 +50,10 @@
   </header>
 
   <div class="r-years" id="years" role="group" aria-label="Scegli l'anno"></div>
+
+  <p class="r-lab">A chi vanno le misure</p>
+  <div class="r-chips" id="chips" role="group" aria-label="Scegli il destinatario"></div>
+  <p class="r-sum" id="sum"></p>
 
   <div class="r-big" id="big" aria-hidden="true">
     <span class="r-big__num" id="big-num">&nbsp;</span>
@@ -80,7 +96,13 @@
   };
   var f0 = function (v) { return fmt(v, 0); };
   var mld = function (v) { return fmt(v / 1000, 1); };
-  var year = "2027";
+  var year = "2027", dest = "tutte";
+  var LAB = {
+    tutte: "Tutte", pubblica: "Stato e servizi pubblici", imprese: "Imprese", dipendenti: "Lavoratori dipendenti",
+    anziani: "Anziani", auto: "Proprietari di auto", pensione: "Chi va in pensione", genitori: "Genitori",
+    casa: "Casa e ristrutturazioni", redditi: "Redditi tra 50 e 55mila euro", piva: "Partite Iva",
+    proprietari: "Chi affitta casa", under30: "Under 30", nonind: "Non attribuibili"
+  };
 
   (location.protocol === "file:" && window.MANOVRA_CSV ? Promise.resolve(R.parseCSV(window.MANOVRA_CSV)) : R.loadCSV("../data/manovra.csv")).then(function (rows) {
     // aggrega per blocco > gruppo > voce, per anno
@@ -98,7 +120,7 @@
               var v = R.num(r[y]); if (!v) return;
               var o = voci.find(function (q) { return q.voce === r.voce; });
               if (!o) { o = { voce: r.voce, v: 0, sub: [] }; voci.push(o); }
-              o.v += v; o.sub.push([r.sottovoce, v]);
+              o.v += v; o.sub.push([r.sottovoce, v, r.destinatari]);
             });
           }
           voci.sort(function (a, b) { return b.v - a.v; });
@@ -112,6 +134,29 @@
     }
     var data = {}; YEARS.forEach(function (y) { data[y] = build(y); });
 
+    // totali per destinatario (misure espansive, esclusa la retroazione contabile)
+    var mis = rows.filter(function (r) { return r.blocco === "Misure espansive" && r.destinatari && r.destinatari !== "contabile"; });
+    var DT = {};
+    YEARS.forEach(function (y) {
+      DT[y] = {};
+      mis.forEach(function (r) { DT[y][r.destinatari] = (DT[y][r.destinatari] || 0) + (R.num(r[y]) || 0); });
+    });
+    var DESTS = ["tutte"].concat(Object.keys(DT["2027"]).sort(function (a, b) {
+      return (a === "nonind") - (b === "nonind") || d3.sum(YEARS, function (y) { return DT[y][b]; }) - d3.sum(YEARS, function (y) { return DT[y][a]; });
+    }));
+    var chips = d3.select("#chips").selectAll("button").data(DESTS).join("button").attr("type", "button")
+      .attr("data-k", function (d) { return d; }).text(function (d) { return LAB[d] || d; })
+      .on("click", function (ev, d) { dest = (d === dest && d !== "tutte") ? "tutte" : d; tip.hide(); setChips(); applyDest(); });
+    function setChips() {
+      chips.attr("aria-pressed", function (d) { return d === dest; })
+        .property("disabled", function (d) { return d !== "tutte" && !DT[year][d]; });
+      if (dest !== "tutte" && !DT[year][dest]) dest = "tutte", chips.attr("aria-pressed", function (d) { return d === dest; });
+      var sum = d3.select("#sum");
+      if (dest === "tutte") sum.text("Scegli un destinatario per vedere quali misure lo riguardano");
+      else sum.html(LAB[dest] + ": <b>" + f0(DT[year][dest]) + " milioni</b> nel " + year + ", il " +
+        R.pct(DT[year][dest] / d3.sum(Object.values(DT[year]))) + " delle misure espansive attribuibili");
+    }
+
     // pulsanti anno
     var btns = d3.select("#years").selectAll("button").data(YEARS).join("button").attr("type", "button")
       .text(function (d) { return d; })
@@ -119,6 +164,7 @@
       .on("click", function (ev, d) {
         if (d === year) return; year = d;
         btns.attr("aria-pressed", function (q) { return q === year; });
+        setChips();
         tip.hide(); setBig("play"); draw(lastW, "play");
       });
 
@@ -133,7 +179,12 @@
 
     var host = document.getElementById("tm");
     var tip = R.tooltip(host);
-    var cells = d3.select(null);
+    var cells = d3.select(null), hl = d3.select(null);
+    function applyDest() {
+      var on = dest !== "tutte";
+      cells.classed("is-off", on);
+      hl.style("display", function (s) { return on && s.dest === dest ? null : "none"; });
+    }
     R.dismissOutside(host, function () { tip.hide(); cells.classed("is-dimmed", false); });
     var lastW = 0;
 
@@ -215,9 +266,35 @@
         s.append("text").attr("class", "cell-v " + c.G.g.txt).attr("x", 6).attr("y", vy).style("font-size", fs + "px").text(f0(c.d.v));
       });
 
+      // sottovoci delle misure, per evidenziare il destinatario scelto
+      var subs = [];
+      all.forEach(function (c) {
+        if (c.x > colW || !c.d.sub || !c.d.sub.length) return;
+        var r2 = d3.hierarchy({ children: c.d.sub.map(function (q) { return { n: q[0], v: q[1], dest: q[2] }; }) }).sum(function (q) { return q.v || 0; });
+        d3.treemap().size([c.w, c.h]).paddingInner(1).tile(d3.treemapSquarify)(r2);
+        r2.leaves().forEach(function (l) { subs.push({ c: c, n: l.data.n, v: l.data.v, dest: l.data.dest, x: c.x + l.x0, y: c.y + l.y0, w: l.x1 - l.x0, h: l.y1 - l.y0 }); });
+      });
+      hl = svg.append("g").selectAll("g").data(subs).join("g").attr("transform", function (s) { return "translate(" + s.x + "," + s.y + ")"; });
+      hl.append("rect").attr("width", function (s) { return Math.max(0, s.w); }).attr("height", function (s) { return Math.max(0, s.h); })
+        .attr("rx", 2).style("fill", "var(--red)");
+      hl.each(function (s) {
+        if (s.w < 50 || s.h < 30) return;
+        var t = d3.select(this).append("text").attr("class", "cell-t").style("fill", "#fff").attr("x", 5).attr("y", 15).text(s.n);
+        t.call(R.wrap, s.w - 9, 1.2);
+        var n = t.selectAll("tspan").size() || 1;
+        if (15 + n * 14.4 + 2 > s.h) { t.remove(); return; }
+        d3.select(this).append("text").attr("class", "cell-v").style("fill", "#fff").attr("x", 5).attr("y", 15 + n * 14.4).text(f0(s.v));
+      });
+      hl.on("pointerenter pointerdown", function (ev, s) {
+        tip.show(R.tipHTML({ title: s.n, value: f0(s.v), unit: "milioni di euro", note: LAB[s.dest] + " · " + s.c.d.voce + ", " + year }),
+          s.x + s.w / 2, s.y + Math.min(s.h / 2, 40));
+      }).on("pointerleave", function (ev) { if (ev.pointerType === "mouse") tip.hide(); });
+      applyDest();
+
       R.enter(cells, phase, function (s) { s.style("opacity", 0); }, function (s) { s.style("opacity", 1); });
 
       cells.on("pointerenter pointerdown", function (ev, c) {
+        if (dest !== "tutte") return;
         cells.classed("is-dimmed", function (q) { return q !== c; });
         var isDef = c.G.g.k === "Deficit";
         var rowsT = isDef
@@ -236,6 +313,7 @@
         " milioni. Gli effetti di retroazione sono aggiustamenti contabili della Ragioneria generale dello Stato. Valori arrotondati: le somme possono differire di qualche milione dai totali.");
       R.scheduleHeight();
     }
+    setChips();
     R.responsive(host, draw);
   }).catch(function (e) { R.fail("#tm", e); });
 })();
