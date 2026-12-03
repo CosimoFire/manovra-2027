@@ -46,7 +46,7 @@
 <main class="radar">
   <header>
     <h1 class="r-title" id="title">La manovra 2027-2029, misure e coperture</h1>
-    <p class="r-sub">Misure espansive della legge di bilancio 2027-2029 e come sono finanziate, in milioni di euro. L'area di ogni riquadro è proporzionale al valore</p>
+    <p class="r-sub">Misure espansive della legge di bilancio 2027-2029 e come sono finanziate, in miliardi di euro. L'area di ogni riquadro è proporzionale al valore</p>
   </header>
 
   <div class="r-years" id="years" role="group" aria-label="Scegli l'anno"></div>
@@ -94,8 +94,8 @@
       { k: "Deficit", fill: "url(#hatch)", txt: "def" }
     ]
   };
-  var f0 = function (v) { return fmt(v, 0); };
-  var mld = function (v) { return fmt(v / 1000, 1); };
+  var f0 = function (v) { return fmt(v / 1000, 2); }; // valori del CSV in milioni, mostrati in miliardi
+  var mld = f0;
   var year = "2027", dest = "tutte";
   var LAB = {
     tutte: "Tutte", pubblica: "Stato e servizi pubblici", imprese: "Imprese", dipendenti: "Lavoratori dipendenti",
@@ -153,7 +153,7 @@
       if (dest !== "tutte" && !DT[year][dest]) dest = "tutte", chips.attr("aria-pressed", function (d) { return d === dest; });
       var sum = d3.select("#sum");
       if (dest === "tutte") sum.text("Scegli un destinatario per vedere quali misure lo riguardano");
-      else sum.html(LAB[dest] + ": <b>" + f0(DT[year][dest]) + " milioni</b> nel " + year + ", il " +
+      else sum.html(LAB[dest] + ": <b>" + f0(DT[year][dest]) + " miliardi</b> nel " + year + ", il " +
         R.pct(DT[year][dest] / d3.sum(Object.values(DT[year]))) + " delle misure espansive attribuibili");
     }
 
@@ -201,8 +201,8 @@
 
       d3.select(host).select("svg").remove();
       var svg = d3.select(host).insert("svg", ".r-tip").attr("width", W).attr("height", H).attr("role", "img")
-        .attr("aria-label", "Treemap della manovra " + year + ": misure espansive per " + f0(D.tM) + " milioni di euro, finanziate per " +
-          f0(D.def) + " milioni in deficit, il " + R.pct(D.share) + " del totale.");
+        .attr("aria-label", "Treemap della manovra " + year + ": misure espansive per " + f0(D.tM) + " miliardi di euro, finanziate per " +
+          f0(D.def) + " miliardi in deficit, il " + R.pct(D.share) + " del totale.");
       svg.append("title").text("Misure espansive e coperture della manovra, " + year);
       var pat = svg.append("defs").append("pattern").attr("id", "hatch").attr("patternUnits", "userSpaceOnUse")
         .attr("width", 6).attr("height", 6).attr("patternTransform", "rotate(45)");
@@ -286,7 +286,7 @@
         d3.select(this).append("text").attr("class", "cell-v").style("fill", "#fff").attr("x", 5).attr("y", 15 + n * 14.4).text(f0(s.v));
       });
       hl.on("pointerenter pointerdown", function (ev, s) {
-        tip.show(R.tipHTML({ title: s.n, value: f0(s.v), unit: "milioni di euro", note: LAB[s.dest] + " · " + s.c.d.voce + ", " + year }),
+        tip.show(R.tipHTML({ title: s.n, value: f0(s.v), unit: "miliardi di euro", note: LAB[s.dest] + " · " + s.c.d.voce + ", " + year }),
           s.x + s.w / 2, s.y + Math.min(s.h / 2, 40));
       }).on("pointerleave", function (ev) { if (ev.pointerType === "mouse") tip.hide(); });
       applyDest();
@@ -302,15 +302,15 @@
           : c.d.sub.length > 1 ? c.d.sub.slice().sort(function (a, b) { return b[1] - a[1]; }).slice(0, 6).map(function (r) { return [r[0], f0(r[1])]; }) : [];
         tip.show(R.tipHTML({
           title: isDef ? "Deficit, " + year : c.d.voce,
-          value: f0(c.d.v), unit: "milioni di euro",
+          value: f0(c.d.v), unit: "miliardi di euro",
           rows: rowsT,
           note: isDef ? "Saldo tra coperture e misure espansive" : (c.G.g.k === "Retroazione" ? "Aggiustamenti contabili della Ragioneria generale dello Stato" : c.G.g.k + ", " + year)
         }), c.x + c.w / 2, c.y + Math.min(c.h / 2, 40));
       }).on("pointerleave", function (ev) { if (ev.pointerType === "mouse") { tip.hide(); cells.classed("is-dimmed", false); } });
 
       d3.select("#note").text("Le misure sono al lordo delle coperture e le coperture al lordo degli effetti espansivi. Il deficit è il saldo tra coperture e misure espansive (" +
-        f0(D.def) + " milioni nel " + year + "); l'indebitamento netto della manovra, che tiene conto di altri effetti, è di " + f0(D.indeb) +
-        " milioni. Gli effetti di retroazione sono aggiustamenti contabili della Ragioneria generale dello Stato. Valori arrotondati: le somme possono differire di qualche milione dai totali.");
+        f0(D.def) + " miliardi nel " + year + "); l'indebitamento netto della manovra, che tiene conto di altri effetti, è di " + f0(D.indeb) +
+        " miliardi. Gli effetti di retroazione sono aggiustamenti contabili della Ragioneria generale dello Stato. Valori arrotondati: le somme possono differire di un centesimo dai totali.");
       R.scheduleHeight();
     }
     setChips();
