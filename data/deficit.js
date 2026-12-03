@@ -1,0 +1,1 @@
+window.DEFICIT_CSV="anno;indebitamento;tipo\n2019;-1,5;consuntivo\n2020;-9,4;consuntivo\n2021;-8,9;consuntivo\n2022;-8,1;consuntivo\n2023;-7,2;consuntivo\n2024;-3,4;consuntivo\n2025;-3,1;consuntivo\n2026;-2,9;previsione\n2027;-3,4;previsione\n2028;-3,2;previsione\n2029;-2,3;previsione\n";

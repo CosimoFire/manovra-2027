@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L'importo della manovra di bilancio – Radar QN</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,700&display=swap">
+<link rel="stylesheet" href="../assets/radar.css">
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script src="../assets/radar.js"></script>
+<script src="../data/importo.js"></script>
+</head>
+<body>
+<main class="radar">
+  <header>
+    <h1 class="r-title">L'importo della manovra di bilancio</h1>
+    <p class="r-sub">Valore della manovra nel primo anno, in percentuale del Pil</p>
+  </header>
+
+  <figure class="r-chart" id="bars"></figure>
+
+  <footer class="r-foot">
+    <span>Fonte: Osservatorio sui conti pubblici italiani (Cpi) su dati Rgs e Istat</span>
+    <span>Elaborazione Radar – QN</span>
+  </footer>
+</main>
+
+<script>
+(function () {
+  var R = Radar, fmt = R.fmt, f1 = function (v) { return fmt(v, 1) + "%"; };
+  (location.protocol === "file:" && window.IMPORTO_CSV ? Promise.resolve(R.parseCSV(window.IMPORTO_CSV)) : R.loadCSV("../data/importo.csv")).then(function (rows) {
+    var D = rows.map(function (r) { return { k: r.anno, v: R.num(r.importo) }; });
+    var last = D[D.length - 1];
+    var host = document.getElementById("bars");
+    var tip = R.tooltip(host), bars, vals;
+    var clear = function () { if (bars) { bars.classed("is-dimmed", false); vals.classed("is-dimmed", false); } };
+    R.dismissOutside(host, function () { tip.hide(); clear(); });
+
+    R.responsive(host, function (W, phase) {
+      var narrow = R.isNarrow(W);
+      var m = { top: 24, right: 0, bottom: 28, left: 0 };
+      var H = narrow ? 300 : 360, w = W - m.left - m.right, h = H - m.top - m.bottom;
+      var x = d3.scaleBand().domain(D.map(function (d) { return d.k; })).range([0, w]).paddingInner(narrow ? 0.2 : 0.28);
+      var y = d3.scaleLinear().domain([0, d3.max(D, function (d) { return d.v; })]).range([h, 0]);
+
+      d3.select(host).select("svg").remove();
+      var svg = d3.select(host).insert("svg", ".r-tip").attr("width", W).attr("height", H).attr("role", "img")
+        .attr("aria-label", "Grafico a barre: la manovra vale il " + f1(last.v) + " del Pil nel " + last.k + ", contro lo " +
+          f1(D[D.length - 2].v) + " del " + D[D.length - 2].k + " e un massimo di " + f1(d3.max(D, function (d) { return d.v; })) + ".");
+      svg.append("title").text("Importo della manovra di bilancio in percentuale del Pil");
+      var g = svg.append("g").attr("transform", "translate(" + m.left + "," + m.top + ")");
+      g.append("line").attr("class", "baseline").attr("x1", 0).attr("x2", w).attr("y1", h + 0.5).attr("y2", h + 0.5);
+
+      bars = g.append("g").selectAll("path").data(D).join("path").attr("class", "mark")
+        .style("fill", function (d) { return d === last ? "var(--red)" : "var(--blue)"; });
+      R.enter(bars, phase,
+        function (s) { s.attr("d", function (d) { return R.barPathV(x(d.k), h, x.bandwidth(), 0, 2); }); },
+        function (s) { if (!s.attrTween) { s.attr("d", function (d) { return R.barPathV(x(d.k), y(d.v), x.bandwidth(), h - y(d.v), 2); }); return; } s.attrTween("d", function (d) { return function (t) { var yy = y(d.v * t); return R.barPathV(x(d.k), yy, x.bandwidth(), h - yy, 2); }; }); });
+
+      vals = g.append("g").selectAll("text").data(D).join("text").attr("class", "val-label mark").attr("text-anchor", "middle")
+        .attr("x", function (d) { return x(d.k) + x.bandwidth() / 2; }).attr("y", function (d) { return y(d.v) - 6; })
+        .style("fill", function (d) { return d === last ? "var(--red)" : null; })
+        .style("font-size", narrow ? "10px" : null);
+      vals.each(function (d) { R.countUp(d3.select(this), d.v, function (v) { return narrow ? fmt(v, 1) : f1(v); }, phase); });
+
+      g.append("g").selectAll("text").data(D).join("text").attr("class", "tick-label").attr("text-anchor", "middle")
+        .attr("x", function (d) { return x(d.k) + x.bandwidth() / 2; }).attr("y", h + 18)
+        .style("font-weight", function (d) { return d === last ? 600 : null; })
+        .style("fill", function (d) { return d === last ? "var(--red)" : null; })
+        .text(function (d) { return narrow ? "’" + d.k.slice(2) : d.k; });
+
+      g.append("g").selectAll("rect").data(D).join("rect").attr("class", "hit")
+        .attr("x", function (d) { return x(d.k) - x.step() * x.paddingInner() / 2; }).attr("width", x.step()).attr("y", -20).attr("height", h + 40)
+        .on("pointerenter pointerdown", function (ev, d) {
+          bars.classed("is-dimmed", function (q) { return q !== d; });
+          vals.classed("is-dimmed", function (q) { return q !== d; });
+          tip.show(R.tipHTML({ title: "Manovra " + d.k, value: f1(d.v), unit: "del Pil", note: d === last ? "Legge di bilancio 2027-2029" : null }),
+            x(d.k) + x.bandwidth() / 2, y(d.v) + m.top);
+        })
+        .on("pointerleave", function (ev) { if (ev.pointerType === "mouse") { tip.hide(); clear(); } });
+    });
+  }).catch(function (e) { R.fail("#bars", e); });
+})();
+</script>
+</body>
+</html>

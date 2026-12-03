@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L'indebitamento netto delle amministrazioni pubbliche – Radar QN</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,700&display=swap">
+<link rel="stylesheet" href="../assets/radar.css">
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script src="../assets/radar.js"></script>
+<script src="../data/deficit.js"></script>
+</head>
+<body>
+<main class="radar">
+  <header>
+    <h1 class="r-title">L'indebitamento netto delle amministrazioni pubbliche</h1>
+    <p class="r-sub">Deficit in percentuale del Pil, dati effettivi fino al <span id="lastC"></span> e previsioni del governo fino al <span id="lastP"></span></p>
+  </header>
+
+  <figure class="r-chart" id="line"></figure>
+  <div class="r-key">
+    <span><i class="sw" style="background:var(--blue)"></i>Dati effettivi</span>
+    <span><i class="sw sw--ring"></i>Previsioni del governo</span>
+  </div>
+  <p class="r-note">Indebitamento netto: differenza tra entrate e spese delle amministrazioni pubbliche, in negativo quando le spese superano le entrate. La soglia del 3% è il limite di deficit fissato dalle regole europee.</p>
+
+  <footer class="r-foot">
+    <span>Fonte: Istat (2019-2025); Documento programmatico, Tab. III.1-2 (2026-2029)</span>
+    <span>Elaborazione Radar – QN</span>
+  </footer>
+</main>
+
+<script>
+(function () {
+  var R = Radar, fmt = R.fmt, f1 = function (v) { return fmt(v, 1) + "%"; };
+  (location.protocol === "file:" && window.DEFICIT_CSV ? Promise.resolve(R.parseCSV(window.DEFICIT_CSV)) : R.loadCSV("../data/deficit.csv")).then(function (rows) {
+    var D = rows.map(function (r) { return { y: +r.anno, v: R.num(r.indebitamento), prev: r.tipo === "previsione" }; });
+    var cons = D.filter(function (d) { return !d.prev; }), lastC = cons[cons.length - 1];
+    var prev = [lastC].concat(D.filter(function (d) { return d.prev; }));
+    var MAN = D.find(function (d) { return d.y === 2027; });
+    var low = D.reduce(function (a, b) { return b.v < a.v ? b : a; });
+    d3.select("#lastC").text(lastC.y);
+    d3.select("#lastP").text(D[D.length - 1].y);
+
+    var host = document.getElementById("line");
+    var tip = R.tooltip(host);
+    R.dismissOutside(host, function () { tip.hide(); });
+
+    R.responsive(host, function (W, phase) {
+      var narrow = R.isNarrow(W);
+      var m = { top: 30, right: narrow ? 14 : 30, bottom: 30, left: 40 };
+      var H = narrow ? 330 : 400, w = W - m.left - m.right, h = H - m.top - m.bottom;
+      var x = d3.scaleLinear().domain(d3.extent(D, function (d) { return d.y; })).range([0, w]);
+      var y = d3.scaleLinear().domain([Math.floor(low.v) - 1, 0]).range([h, 0]);
+      var ticks = d3.range(0, Math.floor(low.v) - 1, -2);
+
+      d3.select(host).select("svg").remove();
+      var svg = d3.select(host).insert("svg", ".r-tip").attr("width", W).attr("height", H).attr("role", "img")
+        .attr("aria-label", "Grafico a linea: l'indebitamento netto passa dal " + f1(D[0].v) + " del Pil nel " + D[0].y + " al " + f1(low.v) + " nel " + low.y +
+          ", torna al " + f1(lastC.v) + " nel " + lastC.y + "; il governo prevede " + f1(MAN.v) + " nel 2027 e " + f1(D[D.length - 1].v) + " nel " + D[D.length - 1].y + ".");
+      svg.append("title").text("Indebitamento netto delle amministrazioni pubbliche in percentuale del Pil");
+      var g = svg.append("g").attr("transform", "translate(" + m.left + "," + m.top + ")");
+
+      // fascia delle previsioni
+      g.append("rect").attr("x", x(lastC.y)).attr("width", w - x(lastC.y)).attr("y", -m.top + 4).attr("height", h + m.top - 4)
+        .style("fill", "var(--rule)").style("opacity", 0.35);
+      g.append("text").attr("class", "tick-label").attr("x", x(lastC.y) + 6).attr("y", -m.top + 18).text("Previsioni");
+
+      g.append("g").attr("class", "grid").selectAll("line").data(ticks).join("line")
+        .attr("x1", -m.left).attr("x2", w)
+        .attr("y1", function (d) { return Math.round(y(d)) + 0.5; }).attr("y2", function (d) { return Math.round(y(d)) + 0.5; })
+        .attr("class", function (d) { return d === 0 ? "baseline" : null; });
+      g.append("g").selectAll("text").data(ticks).join("text").attr("class", "tick-label")
+        .attr("x", -m.left).attr("y", function (d) { return y(d) - 5; })
+        .text(function (d) { return d === 0 ? "0" : fmt(d, 0) + "%"; });
+
+      // soglia del 3%
+      var an = g.append("g").attr("class", "anno");
+      an.append("line").attr("class", "dash").attr("x1", 0).attr("x2", w).attr("y1", y(-3)).attr("y2", y(-3));
+      an.append("text").attr("x", x(narrow ? 2020.3 : 2021.2)).attr("y", y(-3) - 6).text(narrow ? "Soglia Ue 3%" : "Soglia Ue del 3%");
+
+      var line = d3.line().curve(d3.curveMonotoneX).x(function (d) { return x(d.y); }).y(function (d) { return y(d.v); });
+      var pc = g.append("path").datum(cons).attr("d", line).attr("class", "mark")
+        .style("fill", "none").style("stroke", "var(--blue)").style("stroke-width", 2.5);
+      var L = pc.node().getTotalLength();
+      R.enter(pc, phase,
+        function (s) { s.attr("stroke-dasharray", L + " " + L).attr("stroke-dashoffset", L); },
+        function (s) { s.attr("stroke-dashoffset", 0); });
+      var pp = g.append("path").datum(prev).attr("d", line).attr("class", "mark")
+        .style("fill", "none").style("stroke", "var(--blue)").style("stroke-width", 2).style("stroke-dasharray", "4 4");
+      R.enter(pp, phase, function (s) { s.style("opacity", 0); }, function (s) { s.style("opacity", 1); }, R.DUR);
+
+      var dots = g.append("g").selectAll("circle").data(D).join("circle").attr("class", "mark")
+        .attr("cx", function (d) { return x(d.y); }).attr("cy", function (d) { return y(d.v); })
+        .attr("r", function (d) { return d === MAN ? 5 : 3.5; })
+        .style("fill", function (d) { return d === MAN ? "var(--red)" : d.prev ? "var(--bg)" : "var(--blue)"; })
+        .style("stroke", function (d) { return d === MAN ? "var(--red)" : "var(--blue)"; }).style("stroke-width", 1.75);
+      R.enter(dots, phase, function (s) { s.style("opacity", 0); }, function (s) { s.style("opacity", 1); }, R.DUR * 0.6);
+
+      // valori diretti: minimo, ultimo dato effettivo, anno della manovra
+      var lab = g.append("g");
+      [[low, "below"], [lastC, "above"], [MAN, "below"], [D[D.length - 1], "above"]].forEach(function (p) {
+        var d = p[0];
+        lab.append("text").attr("class", "val-label").attr("text-anchor", "middle")
+          .attr("x", x(d.y)).attr("y", y(d.v) + (p[1] === "below" ? 20 : -10))
+          .style("fill", d === MAN ? "var(--red)" : null).text(f1(d.v));
+      });
+      // annotazione sulla manovra
+      var a2 = g.append("g").attr("class", "anno");
+      var ax = x(MAN.y), ay = y(MAN.v) + 26, ty = y(MAN.v) + (narrow ? 58 : 62);
+      a2.append("line").attr("x1", ax).attr("x2", ax).attr("y1", ay).attr("y2", ty - 14);
+      a2.append("text").attr("x", ax).attr("y", ty).attr("text-anchor", narrow ? "end" : "middle").attr("dx", narrow ? 20 : 0)
+        .text("Anno della manovra").call(R.wrap, narrow ? 80 : 140);
+      R.enter(lab.merge ? lab : lab, phase, function (s) { s.style("opacity", 0); }, function (s) { s.style("opacity", 1); }, R.DUR);
+      R.enter(a2, phase, function (s) { s.style("opacity", 0); }, function (s) { s.style("opacity", 1); }, R.DUR);
+
+      g.append("g").selectAll("text").data(D.filter(function (d, i) { return !narrow || i % 2 === 0; })).join("text")
+        .attr("class", "tick-label").attr("text-anchor", "middle").attr("x", function (d) { return x(d.y); }).attr("y", h + 20)
+        .text(function (d) { return narrow ? "’" + String(d.y).slice(2) : d.y; });
+
+      // crosshair + tooltip
+      var cross = g.append("line").attr("class", "crosshair").attr("y1", 0).attr("y2", h).style("opacity", 0);
+      g.append("rect").attr("class", "hit").attr("width", w).attr("height", h)
+        .on("pointermove pointerdown", function (ev) {
+          var mx = d3.pointer(ev)[0], yr = Math.round(x.invert(mx));
+          var d = D.find(function (q) { return q.y === yr; }); if (!d) return;
+          cross.attr("x1", x(d.y)).attr("x2", x(d.y)).style("opacity", 1);
+          dots.classed("is-dimmed", function (q) { return q !== d; });
+          tip.show(R.tipHTML({ title: String(d.y), value: f1(d.v), unit: "del Pil", note: d.prev ? "Previsione del governo" : "Dato Istat" }),
+            x(d.y) + m.left, y(d.v) + m.top);
+        })
+        .on("pointerleave", function (ev) { if (ev.pointerType === "mouse") { tip.hide(); cross.style("opacity", 0); dots.classed("is-dimmed", false); } });
+    });
+  }).catch(function (e) { R.fail("#line", e); });
+})();
+</script>
+</body>
+</html>
