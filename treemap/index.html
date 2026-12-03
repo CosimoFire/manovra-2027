@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La manovra 2027-2029: misure e coperture – Radar QN</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,700&display=swap">
+<link rel="stylesheet" href="../assets/radar.css">
+<style>
+  .r-years { display: flex; gap: 6px; margin: 0 0 18px; }
+  .r-years button {
+    font: 600 13px/1 var(--sans); padding: 7px 14px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--rule); background: transparent; color: var(--ink-2);
+    font-variant-numeric: tabular-nums;
+  }
+  .r-years button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+  .cell-t { font-size: 12px; font-weight: 600; pointer-events: none; }
+  .cell-v { font-size: 12px; font-weight: 400; font-variant-numeric: tabular-nums; pointer-events: none; }
+  .on-dark { fill: var(--bg); }
+  .on-light { fill: var(--ink); }
+  .col-head { font-size: 14px; font-weight: 700; fill: var(--ink); }
+  .col-head tspan.n { font-weight: 400; fill: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .grp-l { font-size: 11px; font-weight: 600; fill: var(--ink-2); text-transform: uppercase; letter-spacing: .04em; }
+  .def-l { font-weight: 700; fill: var(--red); paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round; }
+  .cell { transition: opacity .2s; }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script src="../assets/radar.js"></script>
+<script src="../data/manovra.js"></script>
+</head>
+<body>
+<main class="radar">
+  <header>
+    <h1 class="r-title" id="title">La manovra 2027-2029, misure e coperture</h1>
+    <p class="r-sub">Misure espansive della legge di bilancio 2027-2029 e come sono finanziate, in milioni di euro. L'area di ogni riquadro è proporzionale al valore</p>
+  </header>
+
+  <div class="r-years" id="years" role="group" aria-label="Scegli l'anno"></div>
+
+  <div class="r-big" id="big" aria-hidden="true">
+    <span class="r-big__num" id="big-num">&nbsp;</span>
+    <span class="r-big__label" id="big-label"></span>
+  </div>
+
+  <figure class="r-chart" id="tm"></figure>
+  <div class="r-key">
+    <span><i class="sw" style="background:var(--blue-2)"></i>Spese</span>
+    <span><i class="sw" style="background:var(--blue-4)"></i>Minori entrate</span>
+    <span><i class="sw" style="background:var(--grey-2)"></i>Maggiori entrate</span>
+    <span><i class="sw" style="background:var(--grey-3)"></i>Minori uscite</span>
+    <span><i class="sw" style="background:var(--grey-5)"></i>Effetti di retroazione</span>
+    <span><i class="sw" style="background:repeating-linear-gradient(135deg,var(--red) 0 1.5px,var(--bg) 1.5px 4px);border:1px solid var(--red)"></i>Deficit</span>
+  </div>
+  <p class="r-note" id="note"></p>
+
+  <footer class="r-foot">
+    <span>Fonte: Osservatorio sui conti pubblici italiani (Cpi), Tav. 1 e Tav. 2</span>
+    <span>Elaborazione Radar – QN</span>
+  </footer>
+</main>
+
+<script>
+(function () {
+  var R = Radar, fmt = R.fmt;
+  var YEARS = ["2027", "2028", "2029"];
+  var GROUPS = {
+    "Misure espansive": [
+      { k: "Spese", fill: "var(--blue-2)", txt: "on-dark" },
+      { k: "Minori entrate", fill: "var(--blue-4)", txt: "on-light" },
+      { k: "Retroazione", lab: "Retroazione", fill: "var(--grey-5)", txt: "on-light" }
+    ],
+    "Coperture": [
+      { k: "Maggiori entrate", fill: "var(--grey-2)", txt: "on-dark" },
+      { k: "Minori uscite", fill: "var(--grey-3)", txt: "on-dark" },
+      { k: "Retroazione", lab: "Retroazione", fill: "var(--grey-5)", txt: "on-light" },
+      { k: "Deficit", fill: "url(#hatch)", txt: "def" }
+    ]
+  };
+  var f0 = function (v) { return fmt(v, 0); };
+  var mld = function (v) { return fmt(v / 1000, 1); };
+  var year = "2027";
+
+  (location.protocol === "file:" && window.MANOVRA_CSV ? Promise.resolve(R.parseCSV(window.MANOVRA_CSV)) : R.loadCSV("../data/manovra.csv")).then(function (rows) {
+    // aggrega per blocco > gruppo > voce, per anno
+    function build(y) {
+      var cols = {};
+      ["Misure espansive", "Coperture"].forEach(function (b) {
+        cols[b] = GROUPS[b].map(function (g) {
+          var voci = [];
+          if (g.k === "Deficit") {
+            var s = rows.find(function (r) { return r.sottovoce === "Saldo coperture meno misure espansive"; });
+            var v = -R.num(s[y]);
+            if (v > 0) voci.push({ voce: "Deficit", v: v, sub: [] });
+          } else {
+            rows.filter(function (r) { return r.blocco === b && r.gruppo === g.k; }).forEach(function (r) {
+              var v = R.num(r[y]); if (!v) return;
+              var o = voci.find(function (q) { return q.voce === r.voce; });
+              if (!o) { o = { voce: r.voce, v: 0, sub: [] }; voci.push(o); }
+              o.v += v; o.sub.push([r.sottovoce, v]);
+            });
+          }
+          voci.sort(function (a, b) { return b.v - a.v; });
+          return { g: g, voci: voci, v: d3.sum(voci, function (q) { return q.v; }) };
+        }).filter(function (x) { return x.v > 0; });
+      });
+      var tM = d3.sum(cols["Misure espansive"], function (x) { return x.v; });
+      var def = (cols["Coperture"].find(function (x) { return x.g.k === "Deficit"; }) || { v: 0 }).v;
+      var indeb = -R.num(rows.find(function (r) { return r.sottovoce === "Indebitamento netto"; })[y]);
+      return { cols: cols, tM: tM, tC: d3.sum(cols["Coperture"], function (x) { return x.v; }), def: def, share: def / tM, indeb: indeb };
+    }
+    var data = {}; YEARS.forEach(function (y) { data[y] = build(y); });
+
+    // pulsanti anno
+    var btns = d3.select("#years").selectAll("button").data(YEARS).join("button").attr("type", "button")
+      .text(function (d) { return d; })
+      .attr("aria-pressed", function (d) { return d === year; })
+      .on("click", function (ev, d) {
+        if (d === year) return; year = d;
+        btns.attr("aria-pressed", function (q) { return q === year; });
+        tip.hide(); setBig("play"); draw(lastW, "play");
+      });
+
+    var bigNum = d3.select("#big-num");
+    function setBig(phase) {
+      var D = data[year];
+      d3.select("#big-label").text("delle misure espansive del " + year + " è finanziato in deficit: " + mld(D.def) + " miliardi su " + mld(D.tM));
+      R.countUp(bigNum, D.share * 100, function (v) { return fmt(v, 0) + "%"; }, phase);
+    }
+    if (R.reduced) setBig("static");
+    else { setBig("pre"); R.onFirstView(document.getElementById("big"), function () { setBig("play"); }); }
+
+    var host = document.getElementById("tm");
+    var tip = R.tooltip(host);
+    var cells = d3.select(null);
+    R.dismissOutside(host, function () { tip.hide(); cells.classed("is-dimmed", false); });
+    var lastW = 0;
+
+    function draw(W, phase) {
+      lastW = W;
+      var D = data[year];
+      var narrow = R.isNarrow(W);
+      var gapC = narrow ? 10 : 24, colW = (W - gapC) / 2;
+      var headH = narrow ? 40 : 26, grpH = 16, gapG = 6;
+      var H = narrow ? 520 : 600;
+      var maxT = d3.max(YEARS, function (y) { return Math.max(data[y].tM, data[y].tC); });
+      var avail = H - headH - 4 * (grpH + gapG);
+      var k = avail / maxT; // px di altezza per milione (scala comune ai tre anni)
+
+      d3.select(host).select("svg").remove();
+      var svg = d3.select(host).insert("svg", ".r-tip").attr("width", W).attr("height", H).attr("role", "img")
+        .attr("aria-label", "Treemap della manovra " + year + ": misure espansive per " + f0(D.tM) + " milioni di euro, finanziate per " +
+          f0(D.def) + " milioni in deficit, il " + R.pct(D.share) + " del totale.");
+      svg.append("title").text("Misure espansive e coperture della manovra, " + year);
+      var pat = svg.append("defs").append("pattern").attr("id", "hatch").attr("patternUnits", "userSpaceOnUse")
+        .attr("width", 6).attr("height", 6).attr("patternTransform", "rotate(45)");
+      pat.append("rect").attr("width", 6).attr("height", 6).style("fill", "var(--bg)");
+      pat.append("line").attr("x1", 0).attr("y1", 0).attr("x2", 0).attr("y2", 6).style("stroke", "var(--red)").style("stroke-width", 1.6);
+
+      var all = [], maxY = 0;
+      ["Misure espansive", "Coperture"].forEach(function (b, ci) {
+        var x0 = ci * (colW + gapC);
+        var g = svg.append("g").attr("transform", "translate(" + x0 + ",0)");
+        var tot = ci === 0 ? D.tM : D.tC;
+        var head = g.append("text").attr("class", "col-head").attr("y", 14);
+        head.append("tspan").text(ci === 0 ? "Misure espansive" : (narrow ? "Coperture" : "Coperture e deficit"));
+        if (narrow) head.append("tspan").attr("class", "n").attr("x", 0).attr("dy", 17).text(f0(tot));
+        else head.append("tspan").attr("class", "n").text("  " + f0(tot));
+
+        var y = headH;
+        D.cols[b].forEach(function (G) {
+          var hG = Math.max(G.v * k, 3);
+          if (G.g.k !== "Deficit") {
+            g.append("text").attr("class", "grp-l").attr("y", y + 11)
+              .text((G.g.lab || G.g.k) + " " + f0(G.v));
+          }
+          var top = y + (G.g.k === "Deficit" ? 4 : grpH);
+          var root = d3.hierarchy({ children: G.voci }).sum(function (q) { return q.v || 0; });
+          d3.treemap().size([colW, hG]).paddingInner(2).tile(d3.treemapSquarify.ratio(1.2))(root);
+          root.leaves().forEach(function (l) {
+            all.push({ d: l.data, G: G, x: x0 + l.x0, y: top + l.y0, w: l.x1 - l.x0, h: l.y1 - l.y0, g: g, lx: l.x0, ly: top + l.y0 });
+          });
+          y = top + hG + gapG; maxY = Math.max(maxY, top + hG);
+        });
+      });
+
+      svg.attr("height", Math.ceil(maxY) + 2);
+      var cg = svg.append("g");
+      cells = cg.selectAll("g").data(all).join("g").attr("class", "cell mark")
+        .attr("transform", function (c) { return "translate(" + c.x + "," + c.y + ")"; });
+      cells.append("rect").attr("width", function (c) { return Math.max(0, c.w); }).attr("height", function (c) { return Math.max(0, c.h); })
+        .attr("rx", 2)
+        .style("fill", function (c) { return c.G.g.fill; })
+        .style("stroke", function (c) { return c.G.g.k === "Deficit" ? "var(--red)" : null; })
+        .style("stroke-width", 1);
+
+      // etichette dentro i riquadri, solo se ci stanno
+      cells.each(function (c) {
+        var s = d3.select(this);
+        if (c.G.g.k === "Deficit") {
+          var t = s.append("text").attr("class", "def-l").attr("text-anchor", "middle").attr("x", c.w / 2).attr("y", c.h / 2 - 14);
+          t.append("tspan").attr("x", c.w / 2).style("font-size", narrow ? "14px" : "16px").text("Deficit");
+          t.append("tspan").attr("x", c.w / 2).attr("dy", narrow ? 24 : 30).style("font-size", narrow ? "22px" : "30px")
+            .style("font-variant-numeric", "tabular-nums").text(f0(c.d.v));
+          return;
+        }
+        if (c.w < 46 || c.h < 30) return;
+        var fs = c.w > 120 && c.h > 60 ? 13 : 11;
+        var lab = s.append("text").attr("class", "cell-t " + c.G.g.txt).attr("x", 6).attr("y", 6 + fs).style("font-size", fs + "px").text(c.d.voce);
+        lab.call(R.wrap, c.w - 10, 1.2);
+        var n = +lab.attr("data-lines") || lab.selectAll("tspan").size() || 1;
+        var vy = 6 + fs + n * fs * 1.2 + 2;
+        if (vy + 2 > c.h) { lab.remove(); if (c.h >= 18 && c.w >= 34) s.append("text").attr("class", "cell-v " + c.G.g.txt).attr("x", 5).attr("y", 14).style("font-size", "11px").text(f0(c.d.v)); return; }
+        s.append("text").attr("class", "cell-v " + c.G.g.txt).attr("x", 6).attr("y", vy).style("font-size", fs + "px").text(f0(c.d.v));
+      });
+
+      R.enter(cells, phase, function (s) { s.style("opacity", 0); }, function (s) { s.style("opacity", 1); });
+
+      cells.on("pointerenter pointerdown", function (ev, c) {
+        cells.classed("is-dimmed", function (q) { return q !== c; });
+        var isDef = c.G.g.k === "Deficit";
+        var rowsT = isDef
+          ? [["Quota delle misure espansive", R.pct(D.share)], ["Indebitamento netto della manovra", f0(D.indeb)]]
+          : c.d.sub.length > 1 ? c.d.sub.slice().sort(function (a, b) { return b[1] - a[1]; }).slice(0, 6).map(function (r) { return [r[0], f0(r[1])]; }) : [];
+        tip.show(R.tipHTML({
+          title: isDef ? "Deficit, " + year : c.d.voce,
+          value: f0(c.d.v), unit: "milioni di euro",
+          rows: rowsT,
+          note: isDef ? "Saldo tra coperture e misure espansive" : (c.G.g.k === "Retroazione" ? "Aggiustamenti contabili della Ragioneria generale dello Stato" : c.G.g.k + ", " + year)
+        }), c.x + c.w / 2, c.y + Math.min(c.h / 2, 40));
+      }).on("pointerleave", function (ev) { if (ev.pointerType === "mouse") { tip.hide(); cells.classed("is-dimmed", false); } });
+
+      d3.select("#note").text("Le misure sono al lordo delle coperture e le coperture al lordo degli effetti espansivi. Il deficit è il saldo tra coperture e misure espansive (" +
+        f0(D.def) + " milioni nel " + year + "); l'indebitamento netto della manovra, che tiene conto di altri effetti, è di " + f0(D.indeb) +
+        " milioni. Gli effetti di retroazione sono aggiustamenti contabili della Ragioneria generale dello Stato. Valori arrotondati: le somme possono differire di qualche milione dai totali.");
+      R.scheduleHeight();
+    }
+    R.responsive(host, draw);
+  }).catch(function (e) { R.fail("#tm", e); });
+})();
+</script>
+</body>
+</html>
