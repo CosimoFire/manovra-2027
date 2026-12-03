@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La manovra 2027, misure e coperture – Radar QN</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,700&display=swap">
+<link rel="stylesheet" href="../assets/radar.css">
+<style>
+  .cell-t { font-size: 12px; font-weight: 600; }
+  .cell-v { font-size: 12px; font-variant-numeric: tabular-nums; }
+  .on-dark { fill: var(--bg); }
+  .on-light { fill: var(--ink); }
+  .col-head { font-size: 15px; font-weight: 700; fill: var(--ink); }
+  .col-head .n { font-weight: 400; fill: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .grp-n { font-size: 13px; font-weight: 700; fill: var(--ink); }
+  .grp-v { font-size: 13px; fill: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .brk { fill: none; stroke: var(--grey-light); stroke-width: 1; }
+  .def-t { font-weight: 700; fill: var(--red); }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script src="../assets/radar.js"></script>
+<script src="../data/manovra.js"></script>
+</head>
+<body>
+<main class="radar">
+  <header>
+    <h1 class="r-title" id="title">La manovra 2027</h1>
+    <p class="r-sub">Le misure espansive previste e come sono finanziate, in miliardi di euro. L'area di ogni riquadro è proporzionale al valore</p>
+  </header>
+
+  <figure class="r-chart" id="tm"></figure>
+  <p class="r-note" id="note"></p>
+
+  <footer class="r-foot">
+    <span>Fonte: Osservatorio sui conti pubblici italiani (Cpi)</span>
+    <span>Elaborazione Radar – QN</span>
+  </footer>
+</main>
+
+<script>
+(function () {
+  var R = Radar, fmt = R.fmt;
+  var f2 = function (v) { return fmt(v / 1000, 2); };      // CSV in milioni, mostrati in miliardi
+  var year = (location.search.match(/[?&]anno=(\d{4})/) || [])[1] || "2027";
+  d3.select("#title").text("La manovra " + year);
+  var GROUPS = {
+    "Misure espansive": [
+      { k: "Spese", fill: "var(--blue-2)", txt: "on-dark" },
+      { k: "Minori entrate", fill: "var(--blue-4)", txt: "on-light" },
+      { k: "Retroazione", fill: "var(--grey-5)", txt: "on-light", one: "Effetti di retroazione" }
+    ],
+    "Coperture": [
+      { k: "Maggiori entrate", fill: "var(--grey-2)", txt: "on-dark" },
+      { k: "Minori uscite", fill: "var(--grey-3)", txt: "on-dark" },
+      { k: "Retroazione", fill: "var(--grey-5)", txt: "on-light", one: "Effetti di retroazione" },
+      { k: "Deficit", def: true }
+    ]
+  };
+  var NAME = { "Ferrovie": "Infrastrutture ferroviarie", "Gioco": "Gioco d'azzardo", "Energia|Coperture": "Settore energetico" };
+
+  (location.protocol === "file:" && window.MANOVRA_CSV ? Promise.resolve(R.parseCSV(window.MANOVRA_CSV)) : R.loadCSV("../data/manovra.csv")).then(function (rows) {
+    var tM = d3.sum(rows.filter(function (r) { return r.blocco === "Misure espansive"; }), function (r) { return R.num(r[year]) || 0; });
+    var soglia = tM * 0.01;   // voci sotto l'1% delle misure confluiscono in "Altro"
+    var cols = {};
+    ["Misure espansive", "Coperture"].forEach(function (b) {
+      cols[b] = GROUPS[b].map(function (g) {
+        var voci = [];
+        if (g.def) {
+          var v = -R.num(rows.find(function (r) { return r.sottovoce === "Saldo coperture meno misure espansive"; })[year]);
+          return { g: g, v: v, voci: [{ n: "Deficit", v: v }] };
+        }
+        rows.filter(function (r) { return r.blocco === b && r.gruppo === g.k; }).forEach(function (r) {
+          var v = R.num(r[year]) || 0; if (!v) return;
+          var n = g.one || NAME[r.voce + "|" + b] || NAME[r.voce] || r.voce;
+          var o = voci.find(function (q) { return q.n === n; });
+          if (!o) voci.push(o = { n: n, v: 0 });
+          o.v += v;
+        });
+        var altro = voci.filter(function (q) { return q.v < soglia || q.n === "Altro" || q.n === "Altre spese"; });
+        if (altro.length > 1 || (altro.length === 1 && altro[0].n !== "Altro" && altro[0].n !== "Altre spese")) {
+          var keepName = g.k === "Spese" ? "Altre spese" : "Altro";
+          voci = voci.filter(function (q) { return altro.indexOf(q) < 0; });
+          voci.push({ n: keepName, v: d3.sum(altro, function (q) { return q.v; }) });
+        }
+        voci.sort(function (a, b) { return (a.n === "Altro" || a.n === "Altre spese") - (b.n === "Altro" || b.n === "Altre spese") || b.v - a.v; });
+        return { g: g, voci: voci, v: d3.sum(voci, function (q) { return q.v; }) };
+      }).filter(function (G) { return G.v > 0; });
+    });
+    var tC = d3.sum(cols["Coperture"], function (G) { return G.v; });
+    var def = cols["Coperture"].find(function (G) { return G.g.def; });
+    var indeb = -R.num(rows.find(function (r) { return r.sottovoce === "Indebitamento netto"; })[year]);
+    var retroM = (cols["Misure espansive"].find(function (G) { return G.g.k === "Retroazione"; }) || { v: 0 }).v;
+    var retroC = (cols["Coperture"].find(function (G) { return G.g.k === "Retroazione"; }) || { v: 0 }).v;
+
+    d3.select("#note").text("Le misure sono al lordo delle coperture e le coperture al lordo degli effetti espansivi. Il deficit, tratteggiato, è il saldo tra coperture e misure espansive (" +
+      f2(def.v) + " miliardi); l'indebitamento netto della manovra è di " + f2(indeb) + " miliardi. Gli effetti di retroazione (" + f2(retroM) + " miliardi tra le misure, " +
+      f2(retroC) + " tra le coperture) sono aggiustamenti contabili della Ragioneria generale dello Stato. «Altro» raccoglie le voci minori di ciascun gruppo. Valori arrotondati.");
+
+    var host = document.getElementById("tm");
+    R.responsive(host, function (W) {
+      var narrow = R.isNarrow(W);
+      var side = narrow ? 0 : 112, gap = narrow ? 10 : 26;
+      var colW = (W - 2 * side - gap) / 2;
+      var headH = 34, gapG = 6, H = narrow ? 560 : 640;
+      var k = (H - headH - 3 * gapG) / Math.max(tM, tC);
+      d3.select(host).select("svg").remove();
+      var svg = d3.select(host).append("svg").attr("width", W).attr("height", H).attr("role", "img")
+        .attr("aria-label", "Le misure espansive della manovra " + year + " valgono " + f2(tM) + " miliardi di euro; " + f2(def.v) +
+          " miliardi, il " + R.pct(def.v / tM) + ", sono finanziati in deficit.");
+      svg.append("title").text("Misure espansive e coperture della manovra " + year);
+      var pat = svg.append("defs").append("pattern").attr("id", "hatch").attr("patternUnits", "userSpaceOnUse")
+        .attr("width", 7).attr("height", 7).attr("patternTransform", "rotate(45)");
+      pat.append("rect").attr("width", 7).attr("height", 7).style("fill", "var(--bg)");
+      pat.append("line").attr("x1", 0).attr("y1", 0).attr("x2", 0).attr("y2", 7).style("stroke", "var(--red)").style("stroke-width", 1.4);
+
+      var maxY = 0;
+      ["Misure espansive", "Coperture"].forEach(function (b, ci) {
+        var x0 = side + ci * (colW + gap);
+        var g = svg.append("g").attr("transform", "translate(" + x0 + ",0)");
+        var head = g.append("text").attr("class", "col-head").attr("y", 16);
+        head.append("tspan").text(ci === 0 ? "Misure espansive " : (narrow ? "Coperture " : "Coperture e deficit "));
+        head.append("tspan").attr("class", "n").text(f2(ci === 0 ? tM : tC));
+        var y = headH;
+        cols[b].forEach(function (G) {
+          var hG = Math.max(G.v * k, 4);
+          if (G.g.def) {
+            g.append("rect").attr("y", y).attr("width", colW).attr("height", hG).attr("rx", 2)
+              .style("fill", "url(#hatch)").style("stroke", "var(--red)");
+            var cx = colW / 2, cy = y + hG / 2;
+            g.append("rect").attr("x", cx - 78).attr("y", cy - 44).attr("width", 156).attr("height", 88).style("fill", "var(--bg)");
+            g.append("text").attr("class", "def-t").attr("text-anchor", "middle").attr("x", cx).attr("y", cy - 18).style("font-size", "16px").text("Deficit");
+            g.append("text").attr("class", "def-t").attr("text-anchor", "middle").attr("x", cx).attr("y", cy + 12).style("font-size", "28px")
+              .style("font-variant-numeric", "tabular-nums").text(f2(G.v));
+            g.append("text").attr("class", "def-t").attr("text-anchor", "middle").attr("x", cx).attr("y", cy + 34).style("font-size", "13px")
+              .style("font-weight", 600).text(R.pct(G.v / tM, 0) + " delle misure");
+          } else {
+            var root = d3.hierarchy({ children: G.voci }).sum(function (q) { return q.v || 0; });
+            d3.treemap().size([colW, hG]).paddingInner(2).tile(d3.treemapSquarify.ratio(1.3))(root);
+            root.leaves().forEach(function (l) {
+              var c = g.append("g").attr("transform", "translate(" + l.x0 + "," + (y + l.y0) + ")");
+              var w = l.x1 - l.x0, h = l.y1 - l.y0;
+              c.append("rect").attr("width", Math.max(0, w)).attr("height", Math.max(0, h)).attr("rx", 2).style("fill", G.g.fill);
+              if (w < 40 || h < 15) return;
+              var fs = w > 110 && h > 50 ? 13 : 11;
+              if (h < 34) {   // riquadro basso: nome e valore sulla stessa riga
+                var t1 = c.append("text").attr("class", "cell-t " + G.g.txt).attr("x", 6).attr("y", h / 2).attr("dy", "0.35em").style("font-size", fs + "px");
+                t1.append("tspan").text(l.data.n + " ");
+                t1.append("tspan").attr("class", "cell-v").style("font-weight", 400).text(f2(l.data.v));
+                if (t1.node().getComputedTextLength() > w - 10) { t1.text(f2(l.data.v)); if (t1.node().getComputedTextLength() > w - 8) t1.remove(); }
+                return;
+              }
+              var lab = c.append("text").attr("class", "cell-t " + G.g.txt).attr("x", 6).attr("y", 6 + fs).style("font-size", fs + "px").text(l.data.n);
+              lab.call(R.wrap, w - 10, 1.2);
+              var n = lab.selectAll("tspan").size() || 1, vy = 6 + fs + n * fs * 1.2 + 1;
+              if (vy + 2 > h) { lab.remove(); c.append("text").attr("class", "cell-v " + G.g.txt).attr("x", 5).attr("y", 14).style("font-size", "11px").text(f2(l.data.v)); return; }
+              c.append("text").attr("class", "cell-v " + G.g.txt).attr("x", 6).attr("y", vy).style("font-size", fs + "px").text(f2(l.data.v));
+            });
+            // parentesi ed etichetta del gruppo, fuori dalla colonna
+            if (!narrow) {
+              var bx = ci === 0 ? -10 : colW + 10, d = ci === 0 ? -5 : 5;
+              g.append("path").attr("class", "brk").attr("d", "M" + (bx - d) + "," + (y + 1) + "H" + bx + "V" + (y + hG - 1) + "H" + (bx - d));
+              var tx = ci === 0 ? -18 : colW + 18, anc = ci === 0 ? "end" : "start", my = y + hG / 2;
+              g.append("text").attr("class", "grp-n").attr("text-anchor", anc).attr("x", tx).attr("y", my - 3).text(G.g.k);
+              g.append("text").attr("class", "grp-v").attr("text-anchor", anc).attr("x", tx).attr("y", my + 14).text(f2(G.v));
+            }
+          }
+          y += hG + gapG; maxY = Math.max(maxY, y);
+        });
+      });
+      svg.attr("height", Math.ceil(maxY));
+    });
+  }).catch(function (e) { R.fail("#tm", e); });
+})();
+</script>
+</body>
+</html>

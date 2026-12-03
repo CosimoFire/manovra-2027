@@ -1,0 +1,561 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="712.8pt" height="805.025pt" viewBox="0 0 712.8 805.025" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-03T18:09:52.743988</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 805.025 
+L 712.8 805.025 
+L 712.8 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 127.872 99.8648 
+L 343.152 99.8648 
+L 343.152 208.56036 
+L 127.872 208.56036 
+z
+" clip-path="url(#p128c5134bd)" style="fill: #527f86; stroke: #ffffff; stroke-width: 1.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 127.872 208.56036 
+L 259.985121 208.56036 
+L 259.985121 363.301013 
+L 127.872 363.301013 
+z
+" clip-path="url(#p128c5134bd)" style="fill: #527f86; stroke: #ffffff; stroke-width: 1.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 259.985121 208.56036 
+L 343.152 208.56036 
+L 343.152 363.301013 
+L 259.985121 363.301013 
+z
+" clip-path="url(#p128c5134bd)" style="fill: #527f86; stroke: #ffffff; stroke-width: 1.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 127.872 363.301013 
+L 218.096028 363.301013 
+L 218.096028 460.437415 
+L 127.872 460.437415 
+z
+" clip-path="url(#p128c5134bd)" style="fill: #527f86; stroke: #ffffff; stroke-width: 1.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 127.872 460.437415 
+L 218.096028 460.437415 
+L 218.096028 532.011606 
+L 127.872 532.011606 
+z
+" clip-path="url(#p128c5134bd)" style="fill: #527f86; stroke: #ffffff; stroke-width: 1.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 218.096028 363.301013 
+L 281.360235 363.301013 
+L 281.360235 454.148015 
+L 218.096028 454.148015 
+z
+" clip-path="url(#p128c5134bd)" style="fill: #527f86; stroke: #ffffff; stroke-width: 1.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 281.360235 363.301013 
+L 343.152 363.301013 
+L 343.152 454.148015 
+L 281.360235 454.148015 
+z
+" clip-path="url(#p128c5134bd)" style="fill: #527f86; stroke: #ffffff; stroke-width: 1.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 218.096028 454.148015 
+L 280.890595 454.148015 
+L 280.890595 532.011606 
+L 218.096028 532.011606 
+z
+" clip-path="url(#p128c5134bd)" style="fill: #527f86; stroke: #ffffff; stroke-width: 1.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 280.890595 454.148015 
+L 343.152 454.148015 
+L 343.152 532.011606 
+L 280.890595 532.011606 
+z
+" clip-path="url(#p128c5134bd)" style="fill: #527f86; stroke: #ffffff; stroke-width: 1.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 127.872 532.011606 
+L 343.152 532.011606 
+L 343.152 614.802783 
+L 127.872 614.802783 
+z
+" clip-path="url(#p128c5134bd)" style="fill: #a86e6b; stroke: #ffffff; stroke-width: 1.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 127.872 614.802783 
+L 189.337946 614.802783 
+L 189.337946 645.720917 
+L 127.872 645.720917 
+z
+" clip-path="url(#p128c5134bd)" style="fill: #a86e6b; stroke: #ffffff; stroke-width: 1.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_13">
+    <path d="M 189.337946 614.802783 
+L 244.239568 614.802783 
+L 244.239568 645.720917 
+L 189.337946 645.720917 
+z
+" clip-path="url(#p128c5134bd)" style="fill: #a86e6b; stroke: #ffffff; stroke-width: 1.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_14">
+    <path d="M 244.239568 614.802783 
+L 296.008216 614.802783 
+L 296.008216 645.720917 
+L 244.239568 645.720917 
+z
+" clip-path="url(#p128c5134bd)" style="fill: #a86e6b; stroke: #ffffff; stroke-width: 1.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_15">
+    <path d="M 296.008216 614.802783 
+L 343.152 614.802783 
+L 343.152 645.720917 
+L 296.008216 645.720917 
+z
+" clip-path="url(#p128c5134bd)" style="fill: #a86e6b; stroke: #ffffff; stroke-width: 1.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_16">
+    <path d="M 127.872 645.720917 
+L 343.152 645.720917 
+L 343.152 662.9048 
+L 127.872 662.9048 
+z
+" clip-path="url(#p128c5134bd)" style="fill: #a0acad; stroke: #ffffff; stroke-width: 1.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_17">
+    <path d="M 369.648 99.8648 
+L 528.576091 99.8648 
+L 528.576091 270.216756 
+L 369.648 270.216756 
+z
+" clip-path="url(#p128c5134bd)" style="fill: #cebc7a; stroke: #ffffff; stroke-width: 1.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_18">
+    <path d="M 528.576091 99.8648 
+L 584.928 99.8648 
+L 584.928 162.406316 
+L 528.576091 162.406316 
+z
+" clip-path="url(#p128c5134bd)" style="fill: #cebc7a; stroke: #ffffff; stroke-width: 1.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_19">
+    <path d="M 528.576091 162.406316 
+L 584.928 162.406316 
+L 584.928 223.39248 
+L 528.576091 223.39248 
+z
+" clip-path="url(#p128c5134bd)" style="fill: #cebc7a; stroke: #ffffff; stroke-width: 1.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_20">
+    <path d="M 528.576091 223.39248 
+L 584.928 223.39248 
+L 584.928 270.216756 
+L 528.576091 270.216756 
+z
+" clip-path="url(#p128c5134bd)" style="fill: #cebc7a; stroke: #ffffff; stroke-width: 1.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_21">
+    <path d="M 369.648 270.216756 
+L 500.45311 270.216756 
+L 500.45311 326.572183 
+L 369.648 326.572183 
+z
+" clip-path="url(#p128c5134bd)" style="fill: #8ba49a; stroke: #ffffff; stroke-width: 1.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_22">
+    <path d="M 500.45311 270.216756 
+L 574.123072 270.216756 
+L 574.123072 326.572183 
+L 500.45311 326.572183 
+z
+" clip-path="url(#p128c5134bd)" style="fill: #8ba49a; stroke: #ffffff; stroke-width: 1.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_23">
+    <path d="M 574.123072 270.216756 
+L 584.928 270.216756 
+L 584.928 326.572183 
+L 574.123072 326.572183 
+z
+" clip-path="url(#p128c5134bd)" style="fill: #8ba49a; stroke: #ffffff; stroke-width: 1.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_24">
+    <path d="M 369.648 326.572183 
+L 584.928 326.572183 
+L 584.928 369.23517 
+L 369.648 369.23517 
+z
+" clip-path="url(#p128c5134bd)" style="fill: #a0acad; stroke: #ffffff; stroke-width: 1.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_25">
+    <path d="M 369.648 369.23517 
+L 584.928 369.23517 
+L 584.928 662.9048 
+L 369.648 662.9048 
+z
+" clip-path="url(#p128c5134bd)" style="fill: url(#h0372b9b04f)"/>
+   </g>
+   <g id="patch_26">
+    <path d="M 369.648 371.22237 
+L 584.928 371.22237 
+L 584.928 662.9048 
+L 369.648 662.9048 
+L 369.648 371.22237 
+z
+" clip-path="url(#p128c5134bd)" style="fill: none; stroke: #6e7881; stroke-width: 1.2; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_1">
+    <path d="M 124.56 101.852 
+L 119.9232 101.852 
+L 119.9232 530.024406 
+L 124.56 530.024406 
+" clip-path="url(#p128c5134bd)" style="fill: none; stroke: #a0acad; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_2">
+    <path d="M 124.56 533.998806 
+L 119.9232 533.998806 
+L 119.9232 643.733717 
+L 124.56 643.733717 
+" clip-path="url(#p128c5134bd)" style="fill: none; stroke: #a0acad; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_3">
+    <path d="M 124.56 647.708117 
+L 119.9232 647.708117 
+L 119.9232 660.9176 
+L 124.56 660.9176 
+" clip-path="url(#p128c5134bd)" style="fill: none; stroke: #a0acad; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_4">
+    <path d="M 127.872 532.011606 
+L 343.152 532.011606 
+" clip-path="url(#p128c5134bd)" style="fill: none; stroke: #ffffff; stroke-width: 4; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_5">
+    <path d="M 127.872 645.720917 
+L 343.152 645.720917 
+" clip-path="url(#p128c5134bd)" style="fill: none; stroke: #ffffff; stroke-width: 4; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_6">
+    <path d="M 588.24 101.852 
+L 592.8768 101.852 
+L 592.8768 268.229556 
+L 588.24 268.229556 
+" clip-path="url(#p128c5134bd)" style="fill: none; stroke: #a0acad; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_7">
+    <path d="M 588.24 272.203956 
+L 592.8768 272.203956 
+L 592.8768 324.584983 
+L 588.24 324.584983 
+" clip-path="url(#p128c5134bd)" style="fill: none; stroke: #a0acad; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_8">
+    <path d="M 588.24 328.559383 
+L 592.8768 328.559383 
+L 592.8768 367.24797 
+L 588.24 367.24797 
+" clip-path="url(#p128c5134bd)" style="fill: none; stroke: #a0acad; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_9">
+    <path d="M 369.648 270.216756 
+L 584.928 270.216756 
+" clip-path="url(#p128c5134bd)" style="fill: none; stroke: #ffffff; stroke-width: 4; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_10">
+    <path d="M 369.648 326.572183 
+L 584.928 326.572183 
+" clip-path="url(#p128c5134bd)" style="fill: none; stroke: #ffffff; stroke-width: 4; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_11">
+    <path d="M 369.648 369.23517 
+L 584.928 369.23517 
+" clip-path="url(#p128c5134bd)" style="fill: none; stroke: #ffffff; stroke-width: 4; stroke-linecap: square"/>
+   </g>
+   <g id="text_1">
+    <text style="font-weight: 600; font-size: 10.5px; font-family: 'Source Serif 4'; text-anchor: start; fill: #ffffff" x="133.8336" y="122.75051" transform="rotate(-0 133.8336 122.75051)">Difesa</text>
+   </g>
+   <g id="text_2">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'Source Serif 4'; text-anchor: start; fill: #ffffff" x="133.8336" y="139.305335" transform="rotate(-0 133.8336 139.305335)">5.073</text>
+   </g>
+   <g id="text_3">
+    <text style="font-weight: 600; font-size: 10.5px; font-family: 'Source Serif 4'; text-anchor: start; fill: #ffffff" x="133.8336" y="231.44607" transform="rotate(-0 133.8336 231.44607)">Sanità</text>
+   </g>
+   <g id="text_4">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'Source Serif 4'; text-anchor: start; fill: #ffffff" x="133.8336" y="248.000895" transform="rotate(-0 133.8336 248.000895)">4.432</text>
+   </g>
+   <g id="text_5">
+    <text style="font-weight: 600; font-size: 9.5px; font-family: 'Source Serif 4'; text-anchor: start; fill: #ffffff" x="265.946721" y="229.83425" transform="rotate(-0 265.946721 229.83425)">Infrastrutture</text>
+   </g>
+   <g id="text_6">
+    <text style="font-weight: 600; font-size: 9.5px; font-family: 'Source Serif 4'; text-anchor: start; fill: #ffffff" x="265.946721" y="244.812425" transform="rotate(-0 265.946721 244.812425)">ferroviarie</text>
+   </g>
+   <g id="text_7">
+    <text style="font-weight: 700; font-size: 9.5px; font-family: 'Source Serif 4'; text-anchor: start; fill: #ffffff" x="265.946721" y="259.7906" transform="rotate(-0 265.946721 259.7906)">2.790</text>
+   </g>
+   <g id="text_8">
+    <text style="font-weight: 600; font-size: 10.5px; font-family: 'Source Serif 4'; text-anchor: start; fill: #ffffff" x="133.8336" y="386.186723" transform="rotate(-0 133.8336 386.186723)">Fondo</text>
+   </g>
+   <g id="text_9">
+    <text style="font-weight: 600; font-size: 10.5px; font-family: 'Source Serif 4'; text-anchor: start; fill: #ffffff" x="133.8336" y="402.741548" transform="rotate(-0 133.8336 402.741548)">contenziosi</text>
+   </g>
+   <g id="text_10">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'Source Serif 4'; text-anchor: start; fill: #ffffff" x="133.8336" y="419.296373" transform="rotate(-0 133.8336 419.296373)">1.900</text>
+   </g>
+   <g id="text_11">
+    <text style="font-weight: 600; font-size: 10.5px; font-family: 'Source Serif 4'; text-anchor: start; fill: #ffffff" x="133.8336" y="483.323125" transform="rotate(-0 133.8336 483.323125)">Credito</text>
+   </g>
+   <g id="text_12">
+    <text style="font-weight: 600; font-size: 10.5px; font-family: 'Source Serif 4'; text-anchor: start; fill: #ffffff" x="133.8336" y="499.87795" transform="rotate(-0 133.8336 499.87795)">d'imposta ZES</text>
+   </g>
+   <g id="text_13">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'Source Serif 4'; text-anchor: start; fill: #ffffff" x="133.8336" y="516.432775" transform="rotate(-0 133.8336 516.432775)">1.400</text>
+   </g>
+   <g id="text_14">
+    <text style="font-weight: 600; font-size: 10.5px; font-family: 'Source Serif 4'; text-anchor: start; fill: #ffffff" x="224.057628" y="386.186723" transform="rotate(-0 224.057628 386.186723)">Pensioni</text>
+   </g>
+   <g id="text_15">
+    <text style="font-weight: 600; font-size: 10.5px; font-family: 'Source Serif 4'; text-anchor: start; fill: #ffffff" x="224.057628" y="402.741548" transform="rotate(-0 224.057628 402.741548)">e lavoro</text>
+   </g>
+   <g id="text_16">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'Source Serif 4'; text-anchor: start; fill: #ffffff" x="224.057628" y="419.296373" transform="rotate(-0 224.057628 419.296373)">1.246</text>
+   </g>
+   <g id="text_17">
+    <text style="font-weight: 600; font-size: 10.5px; font-family: 'Source Serif 4'; text-anchor: start; fill: #ffffff" x="287.321835" y="386.186723" transform="rotate(-0 287.321835 386.186723)">Famiglia</text>
+   </g>
+   <g id="text_18">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'Source Serif 4'; text-anchor: start; fill: #ffffff" x="287.321835" y="402.741548" transform="rotate(-0 287.321835 402.741548)">1.217</text>
+   </g>
+   <g id="text_19">
+    <text style="font-weight: 600; font-size: 10.5px; font-family: 'Source Serif 4'; text-anchor: start; fill: #ffffff" x="224.057628" y="477.033725" transform="rotate(-0 224.057628 477.033725)">Energia</text>
+   </g>
+   <g id="text_20">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'Source Serif 4'; text-anchor: start; fill: #ffffff" x="224.057628" y="493.58855" transform="rotate(-0 224.057628 493.58855)">1.060</text>
+   </g>
+   <g id="text_21">
+    <text style="font-weight: 600; font-size: 10.5px; font-family: 'Source Serif 4'; text-anchor: start; fill: #ffffff" x="286.852195" y="477.033725" transform="rotate(-0 286.852195 477.033725)">Altre</text>
+   </g>
+   <g id="text_22">
+    <text style="font-weight: 600; font-size: 10.5px; font-family: 'Source Serif 4'; text-anchor: start; fill: #ffffff" x="286.852195" y="493.58855" transform="rotate(-0 286.852195 493.58855)">spese</text>
+   </g>
+   <g id="text_23">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'Source Serif 4'; text-anchor: start; fill: #ffffff" x="286.852195" y="510.143375" transform="rotate(-0 286.852195 510.143375)">1.051</text>
+   </g>
+   <g id="text_24">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'Source Serif 4'" transform="translate(83.897559 310.3881)">Spese</text>
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'Source Serif 4'" transform="translate(80.147091 327.163228)">20.169</text>
+   </g>
+   <g id="text_25">
+    <text style="font-weight: 600; font-size: 10.5px; font-family: 'Source Serif 4'; text-anchor: start; fill: #ffffff" x="133.8336" y="554.897316" transform="rotate(-0 133.8336 554.897316)">Detassazioni IRPEF</text>
+   </g>
+   <g id="text_26">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'Source Serif 4'; text-anchor: start; fill: #ffffff" x="133.8336" y="571.452141" transform="rotate(-0 133.8336 571.452141)">3.864</text>
+   </g>
+   <g id="text_27">
+    <text style="font-weight: 600; font-size: 6.8px; font-family: 'Source Serif 4'; text-anchor: start; fill: #ffffff" x="131.184" y="629.075159" transform="rotate(-0 131.184 629.075159)">Altro</text>
+   </g>
+   <g id="text_28">
+    <text style="font-weight: 700; font-size: 6.8px; font-family: 'Source Serif 4'; text-anchor: start; fill: #ffffff" x="131.184" y="639.796379" transform="rotate(-0 131.184 639.796379)">412</text>
+   </g>
+   <g id="text_29">
+    <text style="font-weight: 600; font-size: 6.8px; font-family: 'Source Serif 4'; text-anchor: start; fill: #ffffff" x="192.649946" y="629.075159" transform="rotate(-0 192.649946 629.075159)">Cedolare</text>
+   </g>
+   <g id="text_30">
+    <text style="font-weight: 700; font-size: 6.8px; font-family: 'Source Serif 4'; text-anchor: start; fill: #ffffff" x="192.649946" y="639.796379" transform="rotate(-0 192.649946 639.796379)">368</text>
+   </g>
+   <g id="text_31">
+    <text style="font-weight: 600; font-size: 6.8px; font-family: 'Source Serif 4'; text-anchor: start; fill: #ffffff" x="247.551568" y="629.075159" transform="rotate(-0 247.551568 629.075159)">Forfettario</text>
+   </g>
+   <g id="text_32">
+    <text style="font-weight: 700; font-size: 6.8px; font-family: 'Source Serif 4'; text-anchor: start; fill: #ffffff" x="247.551568" y="639.796379" transform="rotate(-0 247.551568 639.796379)">347</text>
+   </g>
+   <g id="text_33">
+    <text style="font-weight: 600; font-size: 6.8px; font-family: 'Source Serif 4'; text-anchor: start; fill: #ffffff" x="299.320216" y="629.075159" transform="rotate(-0 299.320216 629.075159)">Plastic tax</text>
+   </g>
+   <g id="text_34">
+    <text style="font-weight: 700; font-size: 6.8px; font-family: 'Source Serif 4'; text-anchor: start; fill: #ffffff" x="299.320216" y="639.796379" transform="rotate(-0 299.320216 639.796379)">316</text>
+   </g>
+   <g id="text_35">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'Source Serif 4'" transform="translate(38.366934 584.76565)">Minori entrate</text>
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'Source Serif 4'" transform="translate(86.122247 600.10195)">5.307</text>
+   </g>
+   <g id="text_36">
+    <text style="font-weight: 600; font-size: 9.5px; font-family: 'Source Serif 4'; text-anchor: start" x="131.184" y="657.642608" transform="rotate(-0 131.184 657.642608)">Effetti di retroazione 802</text>
+   </g>
+   <g id="text_37">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'Source Serif 4'" transform="translate(50.834044 650.212248)">Retroazione</text>
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'Source Serif 4'" transform="translate(95.373731 665.548548)">802</text>
+   </g>
+   <g id="text_38">
+    <text style="font-weight: 600; font-size: 10.5px; font-family: 'Source Serif 4'; text-anchor: start" x="375.6096" y="122.75051" transform="rotate(-0 375.6096 122.75051)">Settore finanziario</text>
+   </g>
+   <g id="text_39">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'Source Serif 4'; text-anchor: start" x="375.6096" y="139.305335" transform="rotate(-0 375.6096 139.305335)">5.869</text>
+   </g>
+   <g id="text_40">
+    <text style="font-weight: 600; font-size: 8.5px; font-family: 'Source Serif 4'; text-anchor: start" x="534.537691" y="119.52687" transform="rotate(-0 534.537691 119.52687)">Gioco</text>
+   </g>
+   <g id="text_41">
+    <text style="font-weight: 600; font-size: 8.5px; font-family: 'Source Serif 4'; text-anchor: start" x="534.537691" y="132.928395" transform="rotate(-0 534.537691 132.928395)">d'azzardo</text>
+   </g>
+   <g id="text_42">
+    <text style="font-weight: 700; font-size: 8.5px; font-family: 'Source Serif 4'; text-anchor: start" x="534.537691" y="146.32992" transform="rotate(-0 534.537691 146.32992)">764</text>
+   </g>
+   <g id="text_43">
+    <text style="font-weight: 600; font-size: 8.5px; font-family: 'Source Serif 4'; text-anchor: start" x="534.537691" y="182.068386" transform="rotate(-0 534.537691 182.068386)">Settore</text>
+   </g>
+   <g id="text_44">
+    <text style="font-weight: 600; font-size: 8.5px; font-family: 'Source Serif 4'; text-anchor: start" x="534.537691" y="195.469911" transform="rotate(-0 534.537691 195.469911)">energetico</text>
+   </g>
+   <g id="text_45">
+    <text style="font-weight: 700; font-size: 8.5px; font-family: 'Source Serif 4'; text-anchor: start" x="534.537691" y="208.871436" transform="rotate(-0 534.537691 208.871436)">745</text>
+   </g>
+   <g id="text_46">
+    <text style="font-weight: 600; font-size: 10.5px; font-family: 'Source Serif 4'; text-anchor: start" x="534.537691" y="246.27819" transform="rotate(-0 534.537691 246.27819)">Altro</text>
+   </g>
+   <g id="text_47">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'Source Serif 4'; text-anchor: start" x="534.537691" y="262.833015" transform="rotate(-0 534.537691 262.833015)">572</text>
+   </g>
+   <g id="text_48">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'Source Serif 4'" transform="translate(599.5008 179.816339)">Maggiori entrate</text>
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'Source Serif 4'" transform="translate(599.5008 196.265803)">7.950</text>
+   </g>
+   <g id="text_49">
+    <text style="font-weight: 600; font-size: 9.5px; font-family: 'Source Serif 4'; text-anchor: start" x="375.6096" y="291.490646" transform="rotate(-0 375.6096 291.490646)">Pensioni rivalutate meno</text>
+   </g>
+   <g id="text_50">
+    <text style="font-weight: 700; font-size: 9.5px; font-family: 'Source Serif 4'; text-anchor: start" x="375.6096" y="306.468821" transform="rotate(-0 375.6096 306.468821)">1.598</text>
+   </g>
+   <g id="text_51">
+    <text style="font-weight: 600; font-size: 9.5px; font-family: 'Source Serif 4'; text-anchor: start" x="506.41471" y="291.490646" transform="rotate(-0 506.41471 291.490646)">Tagli alla PA</text>
+   </g>
+   <g id="text_52">
+    <text style="font-weight: 700; font-size: 9.5px; font-family: 'Source Serif 4'; text-anchor: start" x="506.41471" y="306.468821" transform="rotate(-0 506.41471 306.468821)">900</text>
+   </g>
+   <g id="text_53">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'Source Serif 4'" transform="translate(599.5008 294.298781)">Minori uscite</text>
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'Source Serif 4'" transform="translate(599.5008 309.630159)">2.630</text>
+   </g>
+   <g id="text_54">
+    <text style="font-weight: 600; font-size: 9.5px; font-family: 'Source Serif 4'; text-anchor: start" x="375.6096" y="347.846073" transform="rotate(-0 375.6096 347.846073)">Effetti di retroazione</text>
+   </g>
+   <g id="text_55">
+    <text style="font-weight: 700; font-size: 9.5px; font-family: 'Source Serif 4'; text-anchor: start" x="375.6096" y="362.824248" transform="rotate(-0 375.6096 362.824248)">1.991</text>
+   </g>
+   <g id="text_56">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'Source Serif 4'" transform="translate(599.5008 343.803066)">Retroazione</text>
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'Source Serif 4'" transform="translate(599.5008 359.128702)">1.991</text>
+   </g>
+   <g id="text_57">
+    <g id="patch_27">
+     <path d="M 427.418781 552.01466 
+L 527.157219 552.01466 
+L 527.157219 480.12531 
+L 427.418781 480.12531 
+z
+" style="fill: #ffffff"/>
+    </g>
+    <text style="font-weight: 700; font-size: 13px; font-family: 'Source Serif 4'" transform="translate(456.305187 500.305332)">Deficit</text>
+    <text style="font-weight: 700; font-size: 13px; font-family: 'Source Serif 4'" transform="translate(456.765266 520.178188)">13.705</text>
+    <text style="font-weight: 700; font-size: 13px; font-family: 'Source Serif 4'" transform="translate(432.618781 541.057529)">52% del totale</text>
+   </g>
+   <g id="text_58">
+    <text style="font-weight: 700; font-size: 12px; font-family: 'Source Serif 4'; text-anchor: start" x="127.872" y="89.498" transform="rotate(-0 127.872 89.498)">Misure espansive · 26.278</text>
+   </g>
+   <g id="text_59">
+    <text style="font-weight: 700; font-size: 12px; font-family: 'Source Serif 4'; text-anchor: start" x="369.648" y="89.498" transform="rotate(-0 369.648 89.498)">Coperture e deficit · 26.276</text>
+   </g>
+  </g>
+  <g id="text_60">
+   <text style="font-weight: 700; font-size: 17px; font-family: 'Source Serif 4'; text-anchor: start" x="25.2" y="42.812" transform="rotate(-0 25.2 42.812)">La manovra 2027</text>
+  </g>
+  <g id="text_61">
+   <text style="font-size: 11px; font-family: 'Source Serif 4'; text-anchor: start" x="25.2" y="63.548" transform="rotate(-0 25.2 63.548)">Le misure espansive previste e come sono finanziate</text>
+  </g>
+  <g id="text_62">
+   <text style="font-size: 7.8px; font-family: 'Source Serif 4'" transform="translate(25.2 691.11197)">Note: valori in milioni di euro, 2027. Le misure sono al lordo delle coperture e le coperture al lordo degli effetti espansivi.</text>
+   <text style="font-size: 7.8px; font-family: 'Source Serif 4'" transform="translate(25.2 705.096176)">L'area di ogni riquadro è proporzionale al valore, il deficit è tratteggiato. Il deficit è il saldo tra coperture e misure espansive (13.705),</text>
+   <text style="font-size: 7.8px; font-family: 'Source Serif 4'" transform="translate(25.2 719.01335)">l'indebitamento netto della manovra è 12.606. Gli effetti di retroazione (802 tra le misure, 1.991 tra le coperture)</text>
+   <text style="font-size: 7.8px; font-family: 'Source Serif 4'" transform="translate(25.2 732.775134)">sono aggiustamenti contabili della Ragioneria generale dello Stato. «Tagli alla PA» comprende spending review</text>
+   <text style="font-size: 7.8px; font-family: 'Source Serif 4'" transform="translate(25.2 746.801996)">dei ministeri e minori assunzioni, «Plastic tax» è il rinvio di plastic tax e sugar tax, «Altro» le voci minori di ciascun gruppo (il riquadro più piccolo</text>
+   <text style="font-size: 7.8px; font-family: 'Source Serif 4'" transform="translate(25.2 760.652748)">tra le minori uscite vale 132). Totale misure 26.278, 26.276 nella fonte per arrotondamenti</text>
+  </g>
+  <g id="text_63">
+   <text style="font-size: 7.8px; font-family: 'Source Serif 4'; text-anchor: start" x="25.2" y="777.212" transform="rotate(-0 25.2 777.212)">Fonte: Osservatorio Cpi</text>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p128c5134bd">
+   <rect x="25.2" y="60.092" width="662.4" height="604.8"/>
+  </clipPath>
+ </defs>
+ <defs>
+  <pattern id="h0372b9b04f" patternUnits="userSpaceOnUse" x="0" y="0" width="72" height="72">
+   <rect x="0" y="0" width="73" height="73" fill="#ffffff"/>
+   <path d="M -36 36 
+L 36 -36 
+M -32 40 
+L 40 -32 
+M -28 44 
+L 44 -28 
+M -24 48 
+L 48 -24 
+M -20 52 
+L 52 -20 
+M -16 56 
+L 56 -16 
+M -12 60 
+L 60 -12 
+M -8 64 
+L 64 -8 
+M -4 68 
+L 68 -4 
+M 0 72 
+L 72 0 
+M 4 76 
+L 76 4 
+M 8 80 
+L 80 8 
+M 12 84 
+L 84 12 
+M 16 88 
+L 88 16 
+M 20 92 
+L 92 20 
+M 24 96 
+L 96 24 
+M 28 100 
+L 100 28 
+M 32 104 
+L 104 32 
+M 36 108 
+L 108 36 
+" style="fill: #a0acad; stroke: #a0acad; stroke-width: 1.0; stroke-linecap: butt; stroke-linejoin: miter"/>
+  </pattern>
+ </defs>
+</svg>
