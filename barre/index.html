@@ -19,6 +19,21 @@
   .grp-v { font-size: 13px; fill: var(--ink-2); font-variant-numeric: tabular-nums; }
   .brk { fill: none; stroke: var(--grey-light); stroke-width: 1; }
   .def-t { font-weight: 700; fill: var(--red); }
+  .r-years { display: flex; gap: 6px; margin: 0 0 14px; }
+  .r-years button { font: 600 13px/1 var(--sans); padding: 7px 14px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--rule); background: transparent; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .r-years button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+  .r-lab { font-size: 12px; font-weight: 600; color: var(--ink-2); margin: 0 0 6px; }
+  .r-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
+  .r-chips button { font: 500 12px/1 var(--sans); padding: 6px 10px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--rule); background: transparent; color: var(--ink-2); }
+  .r-chips button[aria-pressed="true"] { background: var(--red); border-color: var(--red); color: #fff; }
+  .r-chips button[data-k="tutte"][aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+  .r-chips button:disabled { opacity: .4; cursor: default; }
+  .r-sum { font-size: 14px; color: var(--ink-2); margin: 0 0 14px; min-height: 1.5em; }
+  .r-sum b { color: var(--red); font-variant-numeric: tabular-nums; }
+  .is-off > * { opacity: .22; }
+  .cell { transition: opacity .2s; }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
 <script src="../assets/radar.js"></script>
@@ -30,6 +45,11 @@
     <h1 class="r-title" id="title">La manovra 2027</h1>
     <p class="r-sub">Quanto costano le misure della legge di bilancio e come vengono pagate. Valori in miliardi di euro</p>
   </header>
+
+  <div class="r-years" id="years" role="group" aria-label="Scegli l'anno"></div>
+  <p class="r-lab">A chi vanno le misure</p>
+  <div class="r-chips" id="chips" role="group" aria-label="Scegli il destinatario"></div>
+  <p class="r-sum" id="sum"></p>
 
   <figure class="r-chart" id="tm"></figure>
 
@@ -44,8 +64,8 @@
   var R = Radar, fmt = R.fmt;
   var f2 = function (v) { return fmt(v / 1000, 2); };      // CSV in milioni, mostrati in miliardi
   var esc = function (t) { return String(t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
-  var year = (location.search.match(/[?&]anno=(\d{4})/) || [])[1] || "2027";
-  d3.select("#title").text("La manovra " + year);
+  var YEARS = ["2027", "2028", "2029"];
+  var year = (location.search.match(/[?&]anno=(\d{4})/) || [])[1] || "2027", dest = "tutte";
   // ogni gruppo ha come intestazione una frase che spiega cosa contiene
   var GROUPS = {
     "Misure espansive": [
@@ -62,75 +82,125 @@
   };
   var HEADS = { "Misure espansive": ["Dove vanno i soldi", "Nuove spese e tagli di tasse"], "Coperture": ["Da dove arrivano", "Nuove entrate, risparmi e nuovo debito"] };
   var NAME = { "Ferrovie": "Infrastrutture ferroviarie", "Gioco": "Gioco d'azzardo", "Energia|Coperture": "Settore energetico" };
+  var LAB = {
+    tutte: "Tutte", pubblica: "Stato e servizi pubblici", imprese: "Imprese", dipendenti: "Lavoratori dipendenti",
+    anziani: "Anziani", auto: "Proprietari di auto", pensione: "Chi va in pensione", genitori: "Genitori",
+    casa: "Casa e ristrutturazioni", redditi: "Redditi tra 50 e 55mila euro", piva: "Partite Iva",
+    proprietari: "Chi affitta casa", under30: "Under 30", nonind: "Non attribuibili"
+  };
 
   (location.protocol === "file:" && window.MANOVRA_CSV ? Promise.resolve(R.parseCSV(window.MANOVRA_CSV)) : R.loadCSV("../data/manovra.csv")).then(function (rows) {
-    var val = function (r) { return R.num(r[year]) || 0; };
     var row = function (n) { return rows.find(function (r) { return r.sottovoce === n; }); };
-    var tM = d3.sum(rows.filter(function (r) { return r.blocco === "Misure espansive"; }), val);
-    var saldo = -val(row("Saldo coperture meno misure espansive"));
-    var indebN = -val(row("Indebitamento netto"));
-    var soglia = tM * 0.01;   // voci sotto l'1% delle misure confluiscono in "Altro"
-    var cols = {};
-    ["Misure espansive", "Coperture"].forEach(function (b) {
-      cols[b] = GROUPS[b].map(function (g) {
-        if (g.def) return { g: g, v: indebN, voci: [{ n: "Deficit", v: indebN, sub: [] }] };   // deficit = indebitamento netto della manovra
-        var voci = [];
-        rows.filter(function (r) { return r.blocco === b && r.gruppo === g.k; }).forEach(function (r) {
-          var v = val(r); if (!v) return;
-          var n = g.one || NAME[r.voce + "|" + b] || NAME[r.voce] || r.voce;
-          var o = voci.find(function (q) { return q.n === n; });
-          if (!o) voci.push(o = { n: n, v: 0, sub: [] });
-          o.v += v; o.sub.push([r.sottovoce, v, r.rinnovo === "si"]);
-        });
-        var altro = voci.filter(function (q) { return q.v < soglia || q.n === "Altro" || q.n === "Altre spese"; });
-        if (altro.length > 1 || (altro.length === 1 && altro[0].n !== "Altro" && altro[0].n !== "Altre spese")) {
-          voci = voci.filter(function (q) { return altro.indexOf(q) < 0; });
-          voci.push({ n: g.k === "Spese" ? "Altre spese" : "Altro", v: d3.sum(altro, function (q) { return q.v; }),
-            sub: [].concat.apply([], altro.map(function (q) { return q.sub; })) });
-        }
-        if (g.extra) {   // differenza tra saldo e indebitamento netto
-          voci.push({ n: "Altri effetti", v: saldo - indebN, sub: [
-            ["Altri effetti di retroazione su imposte e contributi", val(row("Altri effetti di retroazione su imposte e contributi"))],
-            ["Maggiore spesa per interessi", val(row("Maggiore spesa per interessi"))],
-            ["Definanziamenti e rifinanziamenti (Difesa esclusa)", val(row("Definanziamenti e rifinanziamenti (Difesa esclusa)"))]] });
-        }
-        voci.sort(function (a, b) { return (a.n === "Altro" || a.n === "Altre spese") - (b.n === "Altro" || b.n === "Altre spese") || b.v - a.v; });
-        return { g: g, voci: voci, v: d3.sum(voci, function (q) { return q.v; }) };
-      }).filter(function (G) { return G.v > 0; });
-    });
-    var tC = d3.sum(cols["Coperture"], function (G) { return G.v; });
+
+    function compute(y) {
+      var val = function (r) { return R.num(r[y]) || 0; };
+      var tM = d3.sum(rows.filter(function (r) { return r.blocco === "Misure espansive"; }), val);
+      var saldo = -val(row("Saldo coperture meno misure espansive"));
+      var indebN = -val(row("Indebitamento netto"));
+      var soglia = tM * 0.01;   // voci sotto l'1% delle misure confluiscono in "Altro"
+      var cols = {};
+      ["Misure espansive", "Coperture"].forEach(function (b) {
+        cols[b] = GROUPS[b].map(function (g) {
+          if (g.def) return { g: g, v: indebN, voci: [{ n: "Deficit", v: indebN, sub: [] }] };   // deficit = indebitamento netto della manovra
+          var voci = [];
+          rows.filter(function (r) { return r.blocco === b && r.gruppo === g.k; }).forEach(function (r) {
+            var v = val(r); if (!v) return;
+            var n = g.one || NAME[r.voce + "|" + b] || NAME[r.voce] || r.voce;
+            var o = voci.find(function (q) { return q.n === n; });
+            if (!o) voci.push(o = { n: n, v: 0, sub: [] });
+            o.v += v; o.sub.push([r.sottovoce, v, r.rinnovo === "si", r.destinatari]);
+          });
+          var altro = voci.filter(function (q) { return q.v < soglia || q.n === "Altro" || q.n === "Altre spese"; });
+          if (altro.length > 1 || (altro.length === 1 && altro[0].n !== "Altro" && altro[0].n !== "Altre spese")) {
+            voci = voci.filter(function (q) { return altro.indexOf(q) < 0; });
+            voci.push({ n: g.k === "Spese" ? "Altre spese" : "Altro", v: d3.sum(altro, function (q) { return q.v; }),
+              sub: [].concat.apply([], altro.map(function (q) { return q.sub; })) });
+          }
+          if (g.extra) {   // differenza tra saldo e indebitamento netto
+            voci.push({ n: "Altri effetti", v: saldo - indebN, sub: [
+              ["Altri effetti di retroazione su imposte e contributi", val(row("Altri effetti di retroazione su imposte e contributi"))],
+              ["Maggiore spesa per interessi", val(row("Maggiore spesa per interessi"))],
+              ["Definanziamenti e rifinanziamenti (Difesa esclusa)", val(row("Definanziamenti e rifinanziamenti (Difesa esclusa)"))]] });
+          }
+          voci.sort(function (a, b) { return (a.n === "Altro" || a.n === "Altre spese") - (b.n === "Altro" || b.n === "Altre spese") || b.v - a.v; });
+          return { g: g, voci: voci, v: d3.sum(voci, function (q) { return q.v; }) };
+        }).filter(function (G) { return G.v > 0; });
+      });
+      return { cols: cols, tM: tM, tC: d3.sum(cols["Coperture"], function (G) { return G.v; }), saldo: saldo, indebN: indebN };
+    }
+    var DATA = {}; YEARS.forEach(function (y) { DATA[y] = compute(y); });
+    var MAXT = d3.max(YEARS, function (y) { return Math.max(DATA[y].tM, DATA[y].tC); });   // scala fissa tra gli anni
+
+    // totali per destinatario (misure, esclusa la retroazione contabile)
+    var mis = rows.filter(function (r) { return r.blocco === "Misure espansive" && r.destinatari && r.destinatari !== "contabile"; });
+    var DT = {};
+    YEARS.forEach(function (y) { DT[y] = {}; mis.forEach(function (r) { DT[y][r.destinatari] = (DT[y][r.destinatari] || 0) + (R.num(r[y]) || 0); }); });
+    var DESTS = ["tutte"].concat(Object.keys(DT["2027"]).sort(function (a, b) {
+      return (a === "nonind") - (b === "nonind") || d3.sum(YEARS, function (y) { return DT[y][b]; }) - d3.sum(YEARS, function (y) { return DT[y][a]; });
+    }));
 
     var host = document.getElementById("tm");
     var tip = R.tooltip(host);
+    var cells = d3.select(null), hl = d3.select(null), lastW = 0;
     R.dismissOutside(host, function () { tip.hide(); });
-    function tipFor(G, q) {
+
+    var chips = d3.select("#chips").selectAll("button").data(DESTS).join("button").attr("type", "button")
+      .attr("data-k", function (d) { return d; }).text(function (d) { return LAB[d] || d; })
+      .on("click", function (ev, d) { dest = (d === dest && d !== "tutte") ? "tutte" : d; tip.hide(); setChips(); applyDest(); });
+    function setChips() {
+      chips.property("disabled", function (d) { return d !== "tutte" && !DT[year][d]; });
+      if (dest !== "tutte" && !DT[year][dest]) dest = "tutte";
+      chips.attr("aria-pressed", function (d) { return d === dest; });
+      var sum = d3.select("#sum");
+      if (dest === "tutte") sum.text("Scegli un destinatario per vedere quali misure lo riguardano");
+      else sum.html(esc(LAB[dest]) + ": <b>" + f2(DT[year][dest]) + " miliardi</b> nel " + year + ", " + art(R.pct(DT[year][dest] / DATA[year].tM)) + " delle misure");
+    }
+    function art(p) { return (/^(8|11)[,%]/.test(p) || /^8\d[,%]/.test(p) ? "l'" : "il ") + p; }
+    function applyDest() {
+      var on = dest !== "tutte";
+      cells.classed("is-off", on);
+      hl.style("display", function (q) { return on && q.dest === dest ? null : "none"; });
+    }
+    var btns = d3.select("#years").selectAll("button").data(YEARS).join("button").attr("type", "button")
+      .text(function (d) { return d; }).attr("aria-pressed", function (d) { return d === year; })
+      .on("click", function (ev, d) {
+        if (d === year) return; year = d;
+        btns.attr("aria-pressed", function (q) { return q === year; });
+        tip.hide(); setChips(); draw(lastW);
+      });
+    setChips();
+
+    function tipFor(D, G, q) {
       if (G.g.def) return R.tipHTML({ title: "Deficit", value: f2(q.v), unit: "miliardi",
-        rows: [["Saldo coperture meno misure", f2(-saldo)], ["Altri effetti contabili", f2(saldo - indebN)], ["Indebitamento netto", f2(-indebN)]],
-        note: R.pct(q.v / tM, 0) + " delle misure. È quanto la manovra fa crescere l'indebitamento dello Stato" });
-      var tot = G.g === GROUPS["Misure espansive"][0] || GROUPS["Misure espansive"].indexOf(G.g) >= 0 ? tM : tC;
+        rows: [["Saldo coperture meno misure", f2(-D.saldo)], ["Altri effetti contabili", f2(D.saldo - D.indebN)], ["Indebitamento netto", f2(-D.indebN)]],
+        note: R.pct(q.v / D.tM, 0) + " delle misure. È quanto la manovra fa crescere l'indebitamento dello Stato" });
+      var tot = GROUPS["Misure espansive"].indexOf(G.g) >= 0 ? D.tM : D.tC;
       var sub = q.sub.slice().sort(function (a, b) { return Math.abs(b[1]) - Math.abs(a[1]); });
       return R.tipHTML({ title: esc(q.n), value: f2(q.v), unit: "miliardi",
         rows: sub.length > 1 || (sub.length === 1 && sub[0][0] !== q.n) ? sub.slice(0, 8).map(function (r) { return [esc(r[0]) + (r[2] ? " *" : ""), f2(r[1])]; }) : null,
         note: R.pct(q.v / tot, 1) + " del totale" + (sub.some(function (r) { return r[2]; }) ? " · * rinnovo di una misura esistente" : "") });
     }
 
-    R.responsive(host, function (W) {
+    function draw(W) {
+      lastW = W;
+      var D = DATA[year], cols = D.cols, tM = D.tM, tC = D.tC;
+      d3.select("#title").text("La manovra " + year);
       var narrow = R.isNarrow(W);
       var gap = 24, colW = narrow ? W : (W - gap) / 2;
       var colHead = 46, grpHead = 38, gapG = 6;
-      var Hc = narrow ? 560 : 700;                       // altezza dei valori di una colonna
-      var k = (Hc - colHead - 3 * (grpHead + gapG)) / Math.max(tM, tC);
+      var Hc = narrow ? 560 : 700;                       // altezza dei valori di una colonna nell'anno più grande
+      var k = (Hc - colHead - 3 * (grpHead + gapG)) / MAXT;
       d3.select(host).select("svg").remove();
       var svg = d3.select(host).insert("svg", ".r-tip").attr("width", W).attr("role", "img")
-        .attr("aria-label", "Le misure della manovra " + year + " valgono " + f2(tM) + " miliardi di euro; " + f2(indebN) +
-          " miliardi, il " + R.pct(indebN / tM, 0) + ", sono finanziati in deficit.");
+        .attr("aria-label", "Le misure della manovra " + year + " valgono " + f2(tM) + " miliardi di euro; " + f2(D.indebN) +
+          " miliardi, il " + R.pct(D.indebN / tM, 0) + ", sono finanziati in deficit.");
       svg.append("title").text("Dove vanno e da dove arrivano i soldi della manovra " + year);
       var pat = svg.append("defs").append("pattern").attr("id", "hatch").attr("patternUnits", "userSpaceOnUse")
         .attr("width", 7).attr("height", 7).attr("patternTransform", "rotate(45)");
       pat.append("rect").attr("width", 7).attr("height", 7).style("fill", "var(--bg)");
       pat.append("line").attr("x1", 0).attr("y1", 0).attr("x2", 0).attr("y2", 7).style("stroke", "var(--red)").style("stroke-width", 1.4);
 
-      var bottomL = 0, totalH = 0;
+      var bottomL = 0, totalH = 0, misCells = [], subs = [];
       ["Misure espansive", "Coperture"].forEach(function (b, ci) {
         var x0 = narrow ? 0 : ci * (colW + gap), y0 = narrow && ci === 1 ? bottomL + 36 : 0;
         var g = svg.append("g").attr("transform", "translate(" + x0 + "," + y0 + ")");
@@ -145,18 +215,24 @@
             if (!narrow && bottomL) hG = bottomL - y;   // il deficit chiude la colonna all'altezza dell'altra
             g.append("rect").attr("y", y).attr("width", colW).attr("height", hG).attr("rx", 2)
               .style("fill", "url(#hatch)").style("stroke", "var(--red)");
-            var cx = colW / 2, cy = y + hG / 2, bw = Math.min(colW - 24, 290);
-            g.append("rect").attr("x", cx - bw / 2).attr("y", cy - 70).attr("width", bw).attr("height", 140).style("fill", "var(--bg)");
-            g.append("text").attr("class", "def-t").attr("text-anchor", "middle").attr("x", cx).attr("y", cy - 42).style("font-size", "16px").text("Deficit");
-            g.append("text").attr("class", "def-t").attr("text-anchor", "middle").attr("x", cx).attr("y", cy - 12).style("font-size", "28px")
+            var cx = colW / 2, cy = y + hG / 2, bw = Math.min(colW - 24, 290), big = hG > 170;
+            if (hG < 96) {   // deficit piccolo: una sola riga
+              g.append("text").attr("class", "def-t").attr("text-anchor", "middle").attr("x", cx).attr("y", cy).attr("dy", "0.35em").style("font-size", "16px")
+                .style("paint-order", "stroke").style("stroke", "var(--bg)").style("stroke-width", "6px").style("stroke-linejoin", "round")
+                .text("Deficit " + f2(G.v) + " · " + R.pct(G.v / tM, 0) + " delle misure");
+            } else {
+            g.append("rect").attr("x", cx - bw / 2).attr("y", cy - (big ? 70 : 40)).attr("width", bw).attr("height", big ? 140 : 80).style("fill", "var(--bg)");
+            g.append("text").attr("class", "def-t").attr("text-anchor", "middle").attr("x", cx).attr("y", cy - (big ? 42 : 16)).style("font-size", "16px").text("Deficit");
+            g.append("text").attr("class", "def-t").attr("text-anchor", "middle").attr("x", cx).attr("y", cy + (big ? -12 : 12)).style("font-size", "28px")
               .style("font-variant-numeric", "tabular-nums").text(f2(G.v));
-            g.append("text").attr("class", "def-t").attr("text-anchor", "middle").attr("x", cx).attr("y", cy + 8).style("font-size", "13px")
+            g.append("text").attr("class", "def-t").attr("text-anchor", "middle").attr("x", cx).attr("y", cy + (big ? 8 : 30)).style("font-size", "13px")
               .style("font-weight", 600).text(R.pct(G.v / tM, 0) + " delle misure");
-            g.append("text").attr("class", "grp-v").attr("text-anchor", "middle").attr("x", cx).attr("y", cy + 30).style("font-size", "12px")
+            if (big) g.append("text").attr("class", "grp-v").attr("text-anchor", "middle").attr("x", cx).attr("y", cy + 30).style("font-size", "12px")
               .text("Quanto la manovra fa crescere l'indebitamento dello Stato: la parte non coperta da nuove entrate o risparmi, pagata con nuovo debito")
               .call(R.wrap, bw - 24, 1.3);
+            }
             g.append("rect").attr("class", "hit").attr("y", y).attr("width", colW).attr("height", hG)
-              .on("pointermove pointerdown", function (ev) { var p = d3.pointer(ev, host); tip.show(tipFor(G, G.voci[0]), p[0], p[1]); })
+              .on("pointermove pointerdown", function (ev) { var p = d3.pointer(ev, host); tip.show(tipFor(D, G, G.voci[0]), p[0], p[1]); })
               .on("pointerleave", function (ev) { if (ev.pointerType === "mouse") tip.hide(); });
             y += hG + gapG;
             return;
@@ -173,8 +249,17 @@
           var root = d3.hierarchy({ children: G.voci }).sum(function (q) { return q.v || 0; });
           d3.treemap().size([colW, hG]).paddingInner(2).tile(d3.treemapSquarify.ratio(1.3))(root);
           root.leaves().forEach(function (l) {
-            var c = g.append("g").attr("transform", "translate(" + l.x0 + "," + (y + l.y0) + ")");
+            var c = g.append("g").attr("class", "cell").attr("transform", "translate(" + l.x0 + "," + (y + l.y0) + ")");
             var w = l.x1 - l.x0, h = l.y1 - l.y0;
+            if (ci === 0) {
+              misCells.push(c.node());
+              if (G.g.k !== "Retroazione") {   // sottovoci, per evidenziare il destinatario scelto
+                var r2 = d3.hierarchy({ children: l.data.sub.map(function (q) { return { n: q[0], v: q[1], dest: q[3] }; }) }).sum(function (q) { return q.v || 0; });
+                d3.treemap().size([w, h]).paddingInner(1).tile(d3.treemapSquarify)(r2);
+                r2.leaves().forEach(function (m) { subs.push({ voce: l.data.n, n: m.data.n, v: m.data.v, dest: m.data.dest,
+                  x: x0 + l.x0 + m.x0, y: y0 + y + l.y0 + m.y0, w: m.x1 - m.x0, h: m.y1 - m.y0 }); });
+              }
+            }
             c.append("rect").attr("class", "mark").attr("width", Math.max(0, w)).attr("height", Math.max(0, h)).attr("rx", 2).style("fill", G.g.fill);
             if (w >= 40 && h >= 15) {
               var fs = w > 110 && h > 50 ? 13 : 11;
@@ -199,7 +284,7 @@
               }
             }
             c.append("rect").attr("class", "hit").attr("width", Math.max(0, w)).attr("height", Math.max(0, h))
-              .on("pointermove pointerdown", function (ev) { var p = d3.pointer(ev, host); tip.show(tipFor(G, l.data), p[0], p[1]); })
+              .on("pointermove pointerdown", function (ev) { var p = d3.pointer(ev, host); tip.show(tipFor(D, G, l.data), p[0], p[1]); })
               .on("pointerleave", function (ev) { if (ev.pointerType === "mouse") tip.hide(); });
           });
           y += hG + gapG;
@@ -208,7 +293,28 @@
         totalH = Math.max(totalH, y0 + y - gapG);
       });
       svg.attr("height", Math.ceil(totalH + 2));
-    });
+
+      // misure del destinatario scelto, sopra i riquadri spenti
+      cells = d3.selectAll(misCells);
+      hl = svg.append("g").selectAll("g").data(subs).join("g").attr("transform", function (q) { return "translate(" + q.x + "," + q.y + ")"; });
+      hl.append("rect").attr("width", function (q) { return Math.max(0, q.w); }).attr("height", function (q) { return Math.max(0, q.h); })
+        .attr("rx", 2).style("fill", "var(--red)");
+      hl.each(function (q) {
+        if (q.w < 50 || q.h < 30) return;
+        var t = d3.select(this).append("text").attr("class", "cell-t").style("fill", "#fff").attr("x", 5).attr("y", 15).text(q.n.replace(/\s*\([^)]*\)/g, ""));
+        t.call(R.wrap, q.w - 9, 1.2);
+        var n = t.selectAll("tspan").size() || 1;
+        var wide = d3.max(t.selectAll("tspan").nodes(), function (e) { return e.getComputedTextLength(); }) || t.node().getComputedTextLength();
+        if (15 + n * 14.4 + 2 > q.h || wide > q.w - 7) { t.remove(); if (q.h >= 16) d3.select(this).append("text").attr("class", "cell-v").style("fill", "#fff").attr("x", 5).attr("y", 14).text(f2(q.v)); return; }
+        d3.select(this).append("text").attr("class", "cell-v").style("fill", "#fff").attr("x", 5).attr("y", 15 + n * 14.4).text(f2(q.v));
+      });
+      hl.on("pointermove pointerdown", function (ev, q) {
+        var p = d3.pointer(ev, host);
+        tip.show(R.tipHTML({ title: esc(q.n), value: f2(q.v), unit: "miliardi", note: esc(LAB[q.dest] || "") + " · " + esc(q.voce) + ", " + year }), p[0], p[1]);
+      }).on("pointerleave", function (ev) { if (ev.pointerType === "mouse") tip.hide(); });
+      applyDest();
+    }
+    R.responsive(host, function (W) { draw(W); });
   }).catch(function (e) { R.fail("#tm", e); });
 })();
 </script>
