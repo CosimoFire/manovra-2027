@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>L'indebitamento netto delle amministrazioni pubbliche – Radar QN</title>
+<title>Il deficit pubblico – Radar QN</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,700&display=swap">
@@ -15,8 +15,8 @@
 <body>
 <main class="radar">
   <header>
-    <h1 class="r-title">L'indebitamento netto delle amministrazioni pubbliche</h1>
-    <p class="r-sub">Deficit in percentuale del Pil, dati effettivi fino al <span id="lastC"></span> e previsioni del governo fino al <span id="lastP"></span></p>
+    <h1 class="r-title">Il deficit pubblico</h1>
+    <p class="r-sub">Le uscite dello Stato, compresi gli interessi sul debito pubblico, superano le entrate</p>
   </header>
 
   <figure class="r-chart" id="line"></figure>
@@ -80,6 +80,11 @@
       var an = g.append("g").attr("class", "anno");
       an.append("line").attr("class", "dash").attr("x1", 0).attr("x2", w).attr("y1", y(-3)).attr("y2", y(-3));
       an.append("text").attr("x", x(narrow ? 2020.3 : 2021.2)).attr("y", y(-3) - 6).text(narrow ? "Soglia Ue 3%" : "Soglia Ue del 3%");
+
+      // inizio della pandemia: tra il punto del 2019 e quello del 2020
+      var cv = g.append("g").attr("class", "anno"), cx = x(2019.5);
+      cv.append("line").attr("class", "dash").attr("x1", cx).attr("x2", cx).attr("y1", 0).attr("y2", h);
+      cv.append("text").attr("x", cx + 6).attr("y", 12).text("Inizia la pandemia di Covid").call(R.wrap, narrow ? 80 : 120);
 
       var line = d3.line().curve(d3.curveMonotoneX).x(function (d) { return x(d.y); }).y(function (d) { return y(d.v); });
       var pc = g.append("path").datum(cons).attr("d", line).attr("class", "mark")
