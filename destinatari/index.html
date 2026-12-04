@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La manovra 2027-2029: a chi vanno le misure – Radar QN</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,700&display=swap">
+<link rel="stylesheet" href="../assets/radar.css">
+<style>
+  .r-years { display: flex; gap: 6px; margin: 0 0 18px; }
+  .r-years button {
+    font: 600 13px/1 var(--sans); padding: 7px 14px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--rule); background: transparent; color: var(--ink-2);
+    font-variant-numeric: tabular-nums;
+  }
+  .r-years button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script src="../assets/radar.js"></script>
+<script src="../data/manovra.js"></script>
+<script src="../data/manovra.js"></script>
+</head>
+<body>
+<main class="radar">
+  <header>
+    <h1 class="r-title" id="title">La manovra 2027-2029, a chi vanno le misure</h1>
+    <p class="r-sub">Misure espansive della legge di bilancio 2027-2029 per destinatario, in miliardi di euro</p>
+  </header>
+
+  <div class="r-years" id="years" role="group" aria-label="Scegli l'anno"></div>
+
+  <figure class="r-chart" id="bars"></figure>
+  <p class="r-note">I destinatari sono attribuiti dalla redazione in base ai testi della fonte (il payback sanitario è attribuito alle imprese). Esclusi gli effetti di retroazione, aggiustamenti contabili della Ragioneria generale dello Stato. In grigio le misure non attribuibili a un gruppo preciso.</p>
+
+  <footer class="r-foot">
+    <span>Fonte: Osservatorio sui conti pubblici italiani (Cpi), Tav. 1</span>
+    <span>Elaborazione Radar – QN</span>
+  </footer>
+</main>
+
+<script>
+(function () {
+  var R = Radar, fmt = R.fmt, f0 = function (v) { return fmt(v / 1000, 2); }; // CSV in milioni, mostrati in miliardi
+  var YEARS = ["2027", "2028", "2029"], year = "2027";
+  var LAB = {
+    pubblica: "Stato e servizi pubblici", imprese: "Imprese", dipendenti: "Lavoratori dipendenti",
+    anziani: "Anziani", auto: "Proprietari di auto", pensione: "Chi va in pensione", genitori: "Genitori",
+    casa: "Casa e ristrutturazioni", redditi: "Redditi tra 50 e 55mila euro", piva: "Partite Iva",
+    proprietari: "Chi affitta casa", under30: "Under 30", nonind: "Non attribuibili"
+  };
+
+  var SHORT = { pubblica: "Stato e servizi", redditi: "Redditi 50-55mila", casa: "Casa", nonind: "Non attribuibili" };
+  (location.protocol === "file:" && window.MANOVRA_CSV ? Promise.resolve(R.parseCSV(window.MANOVRA_CSV)) : R.loadCSV("../data/manovra.csv")).then(function (rows) {
+    var mis = rows.filter(function (r) { return r.blocco === "Misure espansive" && r.destinatari && r.destinatari !== "contabile"; });
+    function build(y) {
+      var m = d3.rollups(mis, function (v) {
+        return { tot: d3.sum(v, function (r) { return R.num(r[y]); }), voci: v.map(function (r) { return [r.sottovoce, R.num(r[y])]; }).filter(function (q) { return q[1] > 0; }) };
+      }, function (r) { return r.destinatari; });
+      var out = m.map(function (e) { return { k: e[0], lab: LAB[e[0]] || e[0], tot: e[1].tot, voci: e[1].voci }; })
+        .sort(function (a, b) { return (a.k === "nonind") - (b.k === "nonind") || b.tot - a.tot; });
+      var people = out.filter(function (d) { return d.k !== "pubblica" && d.k !== "nonind"; });
+      var top = people.slice().sort(function (a, b) { return b.tot - a.tot; })[0];
+      return { list: out, top: top, tot: d3.sum(out, function (d) { return d.tot; }) };
+    }
+    var data = {}; YEARS.forEach(function (y) { data[y] = build(y); });
+
+
+    var btns = d3.select("#years").selectAll("button").data(YEARS).join("button").attr("type", "button")
+      .text(function (d) { return d; }).attr("aria-pressed", function (d) { return d === year; })
+      .on("click", function (ev, d) {
+        if (d === year) return; year = d;
+        btns.attr("aria-pressed", function (q) { return q === year; });
+        tip.hide(); draw(lastW, "play");
+      });
+
+    var host = document.getElementById("bars");
+    var tip = R.tooltip(host), bars = d3.select(null), vals = d3.select(null);
+    R.dismissOutside(host, function () { tip.hide(); bars.classed("is-dimmed", false); vals.classed("is-dimmed", false); });
+    var lastW = 0;
+    var maxAll = d3.max(YEARS, function (y) { return d3.max(data[y].list, function (d) { return d.tot; }); });
+
+    function draw(W, phase) {
+      lastW = W;
+      var D = data[year], L = D.list, narrow = R.isNarrow(W);
+      var labW = narrow ? 128 : 190, row = narrow ? 30 : 32, bh = 18;
+      var m = { top: 4, right: 46, bottom: 4, left: labW };
+      var w = W - m.left - m.right, H = m.top + m.bottom + row * L.length;
+      var x = d3.scaleLinear().domain([0, maxAll]).range([0, w]);
+      var yy = function (i) { return i * row + (row - bh) / 2; };
+      var col = function (d) { return d === D.top ? "var(--red)" : d.k === "nonind" ? "var(--grey-light)" : d.k === "pubblica" ? "var(--grey)" : "var(--blue)"; };
+
+      d3.select(host).select("svg").remove();
+      var svg = d3.select(host).insert("svg", ".r-tip").attr("width", W).attr("height", H).attr("role", "img")
+        .attr("aria-label", "Grafico a barre: nel " + year + " le misure espansive valgono " + f0(D.tot) + " miliardi di euro. " +
+          L.slice(0, 3).map(function (d) { return d.lab + " " + f0(d.tot); }).join(", ") + ".");
+      svg.append("title").text("Misure espansive per destinatario, " + year);
+      var g = svg.append("g").attr("transform", "translate(" + m.left + "," + m.top + ")");
+
+      g.append("g").selectAll("text").data(L).join("text").attr("class", "tick-label")
+        .attr("x", -labW).attr("y", function (d, i) { return yy(i) + bh / 2; }).attr("dy", "0.35em")
+        .style("fill", function (d) { return d === D.top ? "var(--red)" : null; })
+        .style("font-weight", function (d) { return d === D.top ? 600 : null; })
+        .text(function (d) { return narrow && SHORT[d.k] ? SHORT[d.k] : d.lab; });
+      g.append("line").attr("class", "baseline").attr("x1", 0.5).attr("x2", 0.5).attr("y1", 0).attr("y2", row * L.length);
+
+      bars = g.append("g").selectAll("path").data(L).join("path").attr("class", "mark").style("fill", col);
+      R.enter(bars, phase,
+        function (s) { s.attr("d", function (d, i) { return R.barPathH(1, yy(i), 0, bh, 2); }); },
+        function (s) { if (!s.attrTween) { s.attr("d", function (d, i) { return R.barPathH(1, yy(i), Math.max(0, x(d.tot)), bh, 2); }); return; } s.attrTween("d", function (d) { var i = L.indexOf(d); return function (t) { return R.barPathH(1, yy(i), Math.max(0, x(d.tot) * t), bh, 2); }; }); });
+      vals = g.append("g").selectAll("text").data(L).join("text").attr("class", "val-label mark")
+        .attr("x", function (d) { return x(d.tot) + 7; }).attr("y", function (d, i) { return yy(i) + bh / 2; }).attr("dy", "0.35em");
+      vals.each(function (d) { R.countUp(d3.select(this), d.tot, f0, phase); });
+
+      g.append("g").selectAll("rect").data(L).join("rect").attr("class", "hit")
+        .attr("x", -labW).attr("width", W).attr("y", function (d, i) { return i * row; }).attr("height", row)
+        .on("pointerenter pointerdown", function (ev, d) {
+          bars.classed("is-dimmed", function (q) { return q !== d; });
+          vals.classed("is-dimmed", function (q) { return q !== d; });
+          tip.show(R.tipHTML({
+            title: d.lab + ", " + year, value: f0(d.tot), unit: "miliardi di euro",
+            rows: d.voci.sort(function (a, b) { return b[1] - a[1]; }).slice(0, 6).map(function (q) { return [q[0], f0(q[1])]; }),
+            note: R.pct(d.tot / D.tot) + " delle misure espansive"
+          }), Math.min(x(d.tot) + m.left, W - 20), yy(L.indexOf(d)) + m.top);
+        })
+        .on("pointerleave", function (ev) { if (ev.pointerType === "mouse") { tip.hide(); bars.classed("is-dimmed", false); vals.classed("is-dimmed", false); } });
+      R.scheduleHeight();
+    }
+    R.responsive(host, draw);
+  }).catch(function (e) { R.fail("#bars", e); });
+})();
+</script>
+</body>
+</html>

@@ -1,6 +1,7 @@
 # Manovra 2027-2029 – dataviz Radar QN
 
 - `treemap/` – La manovra 2027-2029, misure e coperture, con il filtro per destinatario: https://cosimofire.github.io/manovra-2027/treemap/
+- `destinatari/` – La manovra 2027-2029, a chi vanno le misure: https://cosimofire.github.io/manovra-2027/destinatari/
 - `deficit/` – L'indebitamento netto delle amministrazioni pubbliche (% del Pil, Istat 2019-2025, previsioni 2026-2029): https://cosimofire.github.io/manovra-2027/deficit/
 - `importo/` – L'importo della manovra di bilancio (% del Pil, Osservatorio Cpi; 2027 = 1,1%): https://cosimofire.github.io/manovra-2027/importo/
 

@@ -67,6 +67,7 @@
     <span><i class="sw" style="background:var(--grey-2)"></i>Maggiori entrate</span>
     <span><i class="sw" style="background:var(--grey-3)"></i>Minori uscite</span>
     <span><i class="sw" style="background:var(--grey-5)"></i>Effetti di retroazione</span>
+    <span><i class="sw" style="background:var(--grey-4)"></i>Altri effetti sul saldo</span>
     <span><i class="sw" style="background:repeating-linear-gradient(135deg,var(--red) 0 1.5px,var(--bg) 1.5px 4px);border:1px solid var(--red)"></i>Deficit</span>
   </div>
   <p class="r-note" id="note"></p>
@@ -91,6 +92,7 @@
       { k: "Maggiori entrate", fill: "var(--grey-2)", txt: "on-dark" },
       { k: "Minori uscite", fill: "var(--grey-3)", txt: "on-dark" },
       { k: "Retroazione", lab: "Retroazione", fill: "var(--grey-5)", txt: "on-light" },
+      { k: "Altri effetti", fill: "var(--grey-4)", txt: "on-light" },
       { k: "Deficit", fill: "url(#hatch)", txt: "def" }
     ]
   };
@@ -112,10 +114,12 @@
       ["Misure espansive", "Coperture"].forEach(function (b) {
         cols[b] = GROUPS[b].map(function (g) {
           var voci = [];
-          if (g.k === "Deficit") {
-            var s = rows.find(function (r) { return r.sottovoce === "Saldo coperture meno misure espansive"; });
-            var v = -R.num(s[y]);
-            if (v > 0) voci.push({ voce: "Deficit", v: v, sub: [] });
+          var saldo = -R.num(rows.find(function (r) { return r.sottovoce === "Saldo coperture meno misure espansive"; })[y]);
+          var indN = -R.num(rows.find(function (r) { return r.sottovoce === "Indebitamento netto"; })[y]);
+          if (g.k === "Deficit") {   // deficit = indebitamento netto della manovra
+            if (indN > 0) voci.push({ voce: "Deficit", v: indN, sub: [] });
+          } else if (g.k === "Altri effetti") {   // differenza tra saldo coperture-misure e indebitamento netto
+            if (saldo - indN > 0) voci.push({ voce: "Altri effetti sul saldo", v: saldo - indN, sub: [] });
           } else {
             rows.filter(function (r) { return r.blocco === b && r.gruppo === g.k; }).forEach(function (r) {
               var v = R.num(r[y]); if (!v) return;
@@ -197,7 +201,7 @@
       var headH = narrow ? 40 : 26, grpH = 16, gapG = 6;
       var H = narrow ? 520 : 600;
       var maxT = d3.max(YEARS, function (y) { return Math.max(data[y].tM, data[y].tC); });
-      var avail = H - headH - 4 * (grpH + gapG);
+      var avail = H - headH - 5 * (grpH + gapG);
       var k = avail / maxT; // px di altezza per milione (scala comune ai tre anni)
 
       d3.select(host).select("svg").remove();
@@ -300,19 +304,18 @@
         cells.classed("is-dimmed", function (q) { return q !== c; });
         var isDef = c.G.g.k === "Deficit";
         var rowsT = isDef
-          ? [["Quota delle misure espansive", R.pct(D.share)], ["Indebitamento netto della manovra", f0(D.indeb)]]
+          ? [["Quota delle misure espansive", R.pct(D.share)]]
           : c.d.sub.length > 1 ? c.d.sub.slice().sort(function (a, b) { return b[1] - a[1]; }).slice(0, 6).map(function (r) { return [r[0], f0(r[1])]; }) : [];
         tip.show(R.tipHTML({
           title: isDef ? "Deficit, " + year : c.d.voce,
           value: f0(c.d.v), unit: "miliardi di euro",
           rows: rowsT,
-          note: isDef ? "Saldo tra coperture e misure espansive" : (c.G.g.k === "Retroazione" ? "Aggiustamenti contabili della Ragioneria generale dello Stato" : c.G.g.k + ", " + year)
+          note: isDef ? "Indebitamento netto della manovra" : c.G.g.k === "Altri effetti" ? "Differenza tra il saldo coperture meno misure e l'indebitamento netto: interessi, definanziamenti, altri effetti su imposte e contributi" : (c.G.g.k === "Retroazione" ? "Aggiustamenti contabili della Ragioneria generale dello Stato" : c.G.g.k + ", " + year)
         }), c.x + c.w / 2, c.y + Math.min(c.h / 2, 40));
       }).on("pointerleave", function (ev) { if (ev.pointerType === "mouse") { tip.hide(); cells.classed("is-dimmed", false); } });
 
-      d3.select("#note").text("Le misure sono al lordo delle coperture e le coperture al lordo degli effetti espansivi. Il deficit è il saldo tra coperture e misure espansive (" +
-        f0(D.def) + " miliardi nel " + year + "); l'indebitamento netto della manovra, che tiene conto di altri effetti, è di " + f0(D.indeb) +
-        " miliardi. Gli effetti di retroazione sono aggiustamenti contabili della Ragioneria generale dello Stato. Valori arrotondati: le somme possono differire di un centesimo dai totali.");
+      d3.select("#note").text("Le misure sono al lordo delle coperture e le coperture al lordo degli effetti espansivi. Il deficit è l'indebitamento netto della manovra (" +
+        f0(D.def) + " miliardi nel " + year + "). «Altri effetti sul saldo» è la differenza con il saldo tra coperture e misure espansive: altri effetti di retroazione su imposte e contributi, al netto di maggiore spesa per interessi e definanziamenti. Gli effetti di retroazione sono aggiustamenti contabili della Ragioneria generale dello Stato. Valori arrotondati: le somme possono differire di un centesimo dai totali.");
       R.scheduleHeight();
     }
     setChips();
