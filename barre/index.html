@@ -56,6 +56,7 @@
       { k: "Maggiori entrate", fill: "var(--grey-2)", txt: "on-dark" },
       { k: "Minori uscite", fill: "var(--grey-3)", txt: "on-dark" },
       { k: "Retroazione", fill: "var(--grey-5)", txt: "on-light", one: "Effetti di retroazione" },
+      { k: "Altri effetti", fill: "var(--grey-4)", txt: "on-light", extra: true },
       { k: "Deficit", def: true }
     ]
   };
@@ -68,9 +69,12 @@
     ["Misure espansive", "Coperture"].forEach(function (b) {
       cols[b] = GROUPS[b].map(function (g) {
         var voci = [];
-        if (g.def) {
-          var v = -R.num(rows.find(function (r) { return r.sottovoce === "Saldo coperture meno misure espansive"; })[year]);
-          return { g: g, v: v, voci: [{ n: "Deficit", v: v }] };
+        var saldo = -R.num(rows.find(function (r) { return r.sottovoce === "Saldo coperture meno misure espansive"; })[year]);
+        var indebN = -R.num(rows.find(function (r) { return r.sottovoce === "Indebitamento netto"; })[year]);
+        if (g.def) return { g: g, v: indebN, voci: [{ n: "Deficit", v: indebN }] };   // deficit = indebitamento netto della manovra
+        if (g.extra) {   // differenza tra saldo e indebitamento netto: interessi, definanziamenti, altri effetti su imposte e contributi
+          var ve = saldo - indebN;
+          return { g: g, v: ve, voci: [{ n: "Altri effetti sul saldo", v: ve }] };
         }
         rows.filter(function (r) { return r.blocco === b && r.gruppo === g.k; }).forEach(function (r) {
           var v = R.num(r[year]) || 0; if (!v) return;
@@ -95,8 +99,9 @@
     var retroM = (cols["Misure espansive"].find(function (G) { return G.g.k === "Retroazione"; }) || { v: 0 }).v;
     var retroC = (cols["Coperture"].find(function (G) { return G.g.k === "Retroazione"; }) || { v: 0 }).v;
 
-    d3.select("#note").text("Le misure sono al lordo delle coperture e le coperture al lordo degli effetti espansivi. Il deficit, tratteggiato, è il saldo tra coperture e misure espansive (" +
-      f2(def.v) + " miliardi); l'indebitamento netto della manovra è di " + f2(indeb) + " miliardi. Gli effetti di retroazione (" + f2(retroM) + " miliardi tra le misure, " +
+    var extra = (cols["Coperture"].find(function (G) { return G.g.extra; }) || { v: 0 }).v;
+    d3.select("#note").text("Le misure sono al lordo delle coperture e le coperture al lordo degli effetti espansivi. Il deficit, tratteggiato, è l'indebitamento netto della manovra (" +
+      f2(def.v) + " miliardi). «Altri effetti sul saldo» (" + f2(extra) + " miliardi) è la differenza con il saldo tra coperture e misure espansive: altri effetti di retroazione su imposte e contributi, al netto di maggiore spesa per interessi e definanziamenti. Gli effetti di retroazione (" + f2(retroM) + " miliardi tra le misure, " +
       f2(retroC) + " tra le coperture) sono aggiustamenti contabili della Ragioneria generale dello Stato. «Altro» raccoglie le voci minori di ciascun gruppo. Valori arrotondati.");
 
     var host = document.getElementById("tm");
