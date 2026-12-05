@@ -88,7 +88,7 @@
       var w = W - m.left - m.right, H = m.top + m.bottom + row * L.length;
       var x = d3.scaleLinear().domain([0, maxAll]).range([0, w]);
       var yy = function (i) { return i * row + (row - bh) / 2; };
-      var col = function (d) { return d === D.top ? "var(--red)" : d.k === "nonind" ? "var(--grey-light)" : d.k === "pubblica" ? "var(--grey)" : "var(--blue)"; };
+      var col = function () { return "var(--blue)"; };
 
       d3.select(host).select("svg").remove();
       var svg = d3.select(host).insert("svg", ".r-tip").attr("width", W).attr("height", H).attr("role", "img")
@@ -99,8 +99,6 @@
 
       g.append("g").selectAll("text").data(L).join("text").attr("class", "tick-label")
         .attr("x", -labW).attr("y", function (d, i) { return yy(i) + bh / 2; }).attr("dy", "0.35em")
-        .style("fill", function (d) { return d === D.top ? "var(--red)" : null; })
-        .style("font-weight", function (d) { return d === D.top ? 600 : null; })
         .text(function (d) { return narrow && SHORT[d.k] ? SHORT[d.k] : d.lab; });
       g.append("line").attr("class", "baseline").attr("x1", 0.5).attr("x2", 0.5).attr("y1", 0).attr("y2", row * L.length);
 
