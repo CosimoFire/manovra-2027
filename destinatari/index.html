@@ -45,7 +45,7 @@
   var YEARS = ["2027", "2028", "2029"], year = "2027";
   var LAB = {
     pubblica: "Stato e servizi pubblici", imprese: "Imprese", dipendenti: "Lavoratori dipendenti",
-    anziani: "Anziani", auto: "Proprietari di auto", pensione: "Chi va in pensione", genitori: "Genitori",
+    anziani: "Anziani e pensioni", auto: "Proprietari di auto", pensione: "Chi va in pensione", genitori: "Genitori",
     casa: "Casa e ristrutturazioni", redditi: "Redditi tra 50 e 55mila euro", piva: "Partite Iva",
     proprietari: "Chi affitta casa", under30: "Under 30", nonind: "Non attribuibili"
   };
@@ -56,7 +56,7 @@
     function build(y) {
       var m = d3.rollups(mis, function (v) {
         return { tot: d3.sum(v, function (r) { return R.num(r[y]); }), voci: v.map(function (r) { return [r.sottovoce, R.num(r[y])]; }).filter(function (q) { return q[1] > 0; }) };
-      }, function (r) { return r.destinatari; });
+      }, function (r) { return r.destinatari === "pensione" ? "anziani" : r.destinatari; });
       var out = m.map(function (e) { return { k: e[0], lab: LAB[e[0]] || e[0], tot: e[1].tot, voci: e[1].voci }; })
         .sort(function (a, b) { return (a.k === "nonind") - (b.k === "nonind") || b.tot - a.tot; });
       var people = out.filter(function (d) { return d.k !== "pubblica" && d.k !== "nonind"; });
